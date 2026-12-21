@@ -12,7 +12,7 @@ import httpx
 import pytest
 
 from gondola.ingest.download import DownloadError, download
-from tests.factories import make_sepa_zip
+from tests.factories import make_sepa_zip, make_zip
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -112,17 +112,18 @@ def test_corrupt_zip_with_expected_size_never_reaches_destination(tmp_path: Path
 
 
 def test_zip_with_bad_crc_never_reaches_destination(tmp_path: Path) -> None:
-    # Flip one byte inside the compressed data: the central directory still parses,
-    # so only the CRC check can catch it.
-    corrupt = bytearray(ZIP)
-    corrupt[len(ZIP) // 4] ^= 0xFF
-    responders = [lambda _request: httpx.Response(200, content=bytes(corrupt))] * 5
+    # Stored (uncompressed) member: flipping a content byte keeps the archive
+    # parseable, so only the CRC check can catch it.
+    payload = b"id_comercio|id_producto\n" * 50
+    archive = bytearray(make_zip({"productos.csv": payload}))
+    archive[archive.index(payload) + 10] ^= 0xFF
+    responders = [lambda _request: httpx.Response(200, content=bytes(archive))] * 5
 
-    with pytest.raises(DownloadError):
+    with pytest.raises(DownloadError, match=r"bad CRC in member productos\.csv"):
         download(
             URL,
             tmp_path / "sepa.zip",
-            len(ZIP),
+            len(archive),
             client=client_for(responders),
             sleep=RecordingSleep(),
         )
