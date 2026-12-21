@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
 import pytest
@@ -244,3 +244,17 @@ def test_default_clock_is_utc(tmp_path: Path) -> None:
 
     [row] = rows(tmp_path)
     assert row["started_at"].endswith("+00:00")
+
+
+def test_timestamps_are_stored_in_utc_whatever_the_clock_offset(tmp_path: Path) -> None:
+    # Text comparison of ISO timestamps is only correct with a single offset.
+    local = timezone(timedelta(hours=-3))
+    current = [datetime(2026, 12, 21, 17, 0, tzinfo=local)]
+    with IngestionRuns(tmp_path / "metadata" / "ingestion.db", now=lambda: current[0]) as runs:
+        start(runs, "run-1")
+        current[0] += timedelta(minutes=46)
+
+        assert runs.expire_stale_runs() == 1
+
+    [row] = rows(tmp_path)
+    assert row["started_at"] == "2026-12-21T20:00:00+00:00"
