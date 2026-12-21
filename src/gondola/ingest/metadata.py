@@ -305,7 +305,7 @@ class IngestionRuns:
         Returns:
             True if another run is (presumably) still working on that day.
         """
-        cutoff = (self._now() - STALE_RUNNING_AFTER).isoformat()
+        cutoff = (self._utc_now() - STALE_RUNNING_AFTER).isoformat()
         row = self._conn.execute(
             """
             SELECT 1 FROM ingestion_runs
@@ -325,7 +325,7 @@ class IngestionRuns:
         Returns:
             Number of rows expired.
         """
-        now = self._now()
+        now = self._utc_now()
         cutoff = (now - STALE_RUNNING_AFTER).isoformat()
         minutes = int(STALE_RUNNING_AFTER.total_seconds() // 60)
         with self._conn:
@@ -392,9 +392,20 @@ class IngestionRuns:
             self._conn.execute(sql, params)
 
     def _timestamp(self) -> str:
-        """Return the current time as an ISO 8601 string.
+        """Return the current UTC time as an ISO 8601 string.
 
         Returns:
             The timestamp.
         """
-        return self._now().isoformat()
+        return self._utc_now().isoformat()
+
+    def _utc_now(self) -> datetime:
+        """Return the clock's current time converted to UTC.
+
+        Timestamps are stored and compared as ISO 8601 text, which only orders
+        correctly when every value has the same offset.
+
+        Returns:
+            The current time in UTC.
+        """
+        return self._now().astimezone(UTC)
