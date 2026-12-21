@@ -19,7 +19,8 @@ src/gondola/
     ├── convert.py     # Footer stripping + DuckDB COPY to Parquet
     ├── storage.py     # _tmp/ staging and atomic rename into bronze
     ├── metadata.py    # ingestion_runs table in SQLite
-    └── __main__.py    # CLI: python -m gondola.ingest                      (planned)
+    ├── pipeline.py    # Orchestration of a run: one outcome per day
+    └── __main__.py    # CLI: python -m gondola.ingest
 tests/                 # pytest, no network access
 ```
 
