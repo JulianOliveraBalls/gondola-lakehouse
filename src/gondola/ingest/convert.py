@@ -1,19 +1,21 @@
 """Convert a daily SEPA zip into one Parquet file per table (ADR 0001 §1, §2, §4).
 
 The daily zip holds one nested zip per store, each with ``comercio.csv``,
-``sucursales.csv`` and ``productos.csv`` (pipe-separated, UTF-8 with BOM, blank lines
-and a trailing "Última actualización" footer that is sometimes in another encoding).
+``sucursales.csv`` and ``productos.csv`` (pipe-separated, UTF-8 with an optional BOM,
+blank lines and a trailing "Última actualización" footer whose spelling and encoding
+vary by store).
 
 Pipeline, per day:
 
 1. Extract each store zip to a work directory. Empty store zips are skipped and
    counted: SEPA publishes them routinely.
 2. Clean each CSV as a byte stream: drop blank lines and exactly one footer line,
-   then decode the remaining lines as strict UTF-8 and validate the header.
+   rebuild rows split across lines, decode data rows as strict UTF-8 and validate
+   the header.
 3. Consolidate every store into one Parquet file per table with DuckDB ``COPY``,
    all columns as strings. DuckDB streams by row groups, so ~14 M rows per day
    never need to fit in memory.
-4. Check that rows read = rows written + rows discarded.
+4. Check that rows read = rows written + rows discarded + rows merged.
 
 Any surprise (missing footer, footer in the wrong place, invalid UTF-8 in a data row,
 missing columns, unexpected files) raises ConversionError: the portal deletes the
@@ -47,11 +49,6 @@ REQUIRED_COLUMNS: dict[str, frozenset[str]] = {
     ),
 }
 
-# The ASCII tail of "Última actualización": identical in UTF-8 and Latin-1, so the
-# footer is recognised before decoding, whatever its encoding (ADR 0001 §4). Matched
-# case-insensitively: stores write "Última actualización", "Ultima actualizacion" and
-# "Ultima Actualizacion".
-FOOTER_MARKER = b"ltima actualizaci"
 UTF8_BOM = b"\xef\xbb\xbf"
 DELIMITER = "|"
 DELIMITER_BYTES = DELIMITER.encode()
@@ -284,15 +281,20 @@ def _clean_csv(
     r"""Copy a SEPA CSV from ``src`` to ``dst`` without blank lines and footer.
 
     Works on bytes, one line at a time, so memory use does not depend on file size.
-    The footer is recognised by its marker before decoding and must be the last
-    non-blank line. Data rows are decoded as strict UTF-8 before being written; the
-    footer is never decoded, because it is the only part allowed to be in another
-    encoding (ADR 0001 §4).
 
-    Some stores break a row across physical lines (e.g. a line break inside the
-    latitude field). Since SEPA never quotes fields, every ``|`` is a delimiter, so a
-    line with fewer delimiters than the header is joined with the following ones until
-    the count matches exactly.
+    SEPA never quotes fields, so every ``|`` is a delimiter and the delimiter count
+    alone tells data from everything else:
+
+    - Footer: the last non-blank line, recognised by shape (no delimiters) instead of
+      by text, because stores spell it differently ("Última actualización",
+      "Ultima Actualizacion", ...) and some write it in Latin-1. It is never decoded.
+      Its presence is the end-of-file check: a store file cut short has no footer.
+    - Split rows: some stores break a row across physical lines (e.g. a line break
+      inside the latitude field). A line with fewer delimiters than the header is
+      joined with the following ones until the count matches exactly. While a row is
+      incomplete, a line without delimiters is a piece of it, not the footer.
+
+    Data rows are decoded as strict UTF-8 before being written (ADR 0001 §4).
 
     Args:
         src: Binary stream of the source CSV.
@@ -306,7 +308,7 @@ def _clean_csv(
     Raises:
         ConversionError: On a missing or malformed header, invalid UTF-8 in the header
             or a data row, a row with too many fields or left incomplete, a missing
-            footer, or anything but blank lines after the footer.
+            footer, or a line without delimiters that is not the last one.
     """
     stats = TableStats()
     numbered_lines = enumerate(_strip_line_endings(src), start=1)
@@ -333,11 +335,10 @@ def _clean_csv(
             continue
         if footer_line:
             raise ConversionError(
-                f"{source}: line {line_number} comes after the footer at line {footer_line}"
+                f"{source}: line {footer_line} has no delimiters but is not the last line"
             )
-        if _is_footer(line):
-            if row:
-                raise ConversionError(f"{source}: row at line {row_start} is incomplete")
+        if not row and DELIMITER_BYTES not in line:
+            # Candidate footer; confirmed only if nothing but blank lines follow.
             footer_line = line_number
             stats.rows_discarded += 1
             continue
@@ -392,21 +393,6 @@ def _is_blank(line: bytes) -> bool:
         True if the line has nothing but whitespace or NUL bytes.
     """
     return not line.strip(BLANK_BYTES)
-
-
-def _is_footer(line: bytes) -> bool:
-    """Tell whether a raw line carries the footer marker.
-
-    ``bytes.lower()`` only changes ASCII letters, so it is safe on undecoded lines in
-    any ASCII-compatible encoding.
-
-    Args:
-        line: Raw line, without line ending.
-
-    Returns:
-        True if the line holds the marker, ignoring case.
-    """
-    return FOOTER_MARKER in line.lower()
 
 
 def _decode(raw: bytes, source: str, where: str) -> str:

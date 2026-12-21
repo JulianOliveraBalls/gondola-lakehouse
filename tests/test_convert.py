@@ -1,7 +1,7 @@
 """Tests for gondola.ingest.convert (ADR 0001 §1, §2, §4 and §6).
 
 Every quirk tested here was either specified in the ADR or found in the real SEPA
-files: optional BOM, CRLF, header padded with spaces, footer spelled in three ways
+files: optional BOM, CRLF, header padded with spaces, footer spelled in several ways
 and sometimes in Latin-1, NUL-only lines and rows split across lines.
 """
 
@@ -116,8 +116,9 @@ def test_footer_and_blank_lines_are_discarded_and_counted(tmp_path: Path) -> Non
         b"Ultima actualizacion: 2026-12-20T16:00:02-03:00",
         b"Ultima Actualizacion: 2026-12-21T05:02:04-03:00",
         "Última actualización: 2026-12-21".encode("latin-1"),
+        b"Generated 2026-12-21 09:00",
     ],
-    ids=["utf8", "no-accents", "capitalised", "latin1"],
+    ids=["utf8", "no-accents", "capitalised", "latin1", "any-text"],
 )
 def test_footer_variants_are_recognised(tmp_path: Path, footer: bytes) -> None:
     result = run_with_products(
@@ -135,15 +136,38 @@ def test_missing_footer_fails(tmp_path: Path) -> None:
 def test_data_after_the_footer_fails(tmp_path: Path) -> None:
     csv = sepa_csv(HEADERS["productos"], ROWS["productos"]) + b"1|1|1|9|late|1.00\r\n"
 
-    with pytest.raises(ConversionError, match="comes after the footer"):
+    with pytest.raises(ConversionError, match="has no delimiters but is not the last line"):
         run_with_products(tmp_path, csv)
 
 
 def test_second_footer_fails(tmp_path: Path) -> None:
     csv = sepa_csv(HEADERS["productos"], ROWS["productos"]) + FOOTER + b"\r\n"
 
-    with pytest.raises(ConversionError, match="comes after the footer"):
+    with pytest.raises(ConversionError, match="has no delimiters but is not the last line"):
         run_with_products(tmp_path, csv)
+
+
+def test_line_without_delimiters_in_the_middle_fails(tmp_path: Path) -> None:
+    rows = [ROWS["productos"][0], "stray text", ROWS["productos"][1]]
+
+    with pytest.raises(ConversionError, match="line 3 has no delimiters but is not the last"):
+        run_with_products(tmp_path, sepa_csv(HEADERS["productos"], rows))
+
+
+def test_piece_without_delimiters_inside_a_split_row_is_merged(tmp_path: Path) -> None:
+    csv = (
+        HEADERS["productos"].encode()
+        + b"\r\n1|1|1|0779000000001|Yerba\r\n"
+        + b" mate\r\n"  # no delimiters, but a row is open: it is a piece, not the footer
+        + b" 1 kg|4500.00\r\n"
+        + FOOTER
+        + b"\r\n"
+    )
+
+    result = run_with_products(tmp_path, csv)
+
+    assert read(result, "productos", "productos_descripcion") == [("Yerba mate 1 kg",)]
+    assert result.tables["productos"].rows_merged == 2
 
 
 def test_invalid_utf8_in_a_data_row_fails(tmp_path: Path) -> None:
