@@ -17,8 +17,8 @@ src/gondola/
     ├── ckan.py        # Resource discovery through the CKAN package_show API
     ├── download.py    # Streaming download with validation and retries
     ├── convert.py     # Footer stripping + DuckDB COPY to Parquet
-    ├── storage.py     # _tmp/ staging and atomic rename into bronze        (planned)
-    ├── metadata.py    # ingestion_runs table in SQLite                     (planned)
+    ├── storage.py     # _tmp/ staging and atomic rename into bronze
+    ├── metadata.py    # ingestion_runs table in SQLite
     └── __main__.py    # CLI: python -m gondola.ingest                      (planned)
 tests/                 # pytest, no network access
 ```
