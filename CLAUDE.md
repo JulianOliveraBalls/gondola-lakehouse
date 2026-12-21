@@ -1,0 +1,139 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository. It overrides any global
+preference that conflicts with it (in particular: **everything in this repo is written in
+English**, including commit messages and PR descriptions).
+
+## Project overview
+
+gondola-lakehouse is a local lakehouse of Argentine supermarket prices (SEPA / Precios
+Claros), built to measure shelf inflation against the official CPI. Phase 1 ingests the
+daily SEPA zips into a bronze layer (Parquet, all columns as strings) with an SQLite
+metadata table (`ingestion_runs`). The design is recorded in ADR 0001.
+
+```
+src/gondola/
+└── ingest/
+    ├── ckan.py        # Resource discovery through the CKAN package_show API
+    ├── download.py    # Streaming download with validation and retries
+    ├── convert.py     # Footer stripping + DuckDB COPY to Parquet          (planned)
+    ├── storage.py     # _tmp/ staging and atomic rename into bronze        (planned)
+    ├── metadata.py    # ingestion_runs table in SQLite                     (planned)
+    └── __main__.py    # CLI: python -m gondola.ingest                      (planned)
+tests/                 # pytest, no network access
+```
+
+## Commands
+
+Dependencies are managed with `uv`. Run everything through `uv run` (or inside `.venv`).
+
+```bash
+uv sync                          # Install runtime + dev dependencies
+uv run ruff format <files>       # Format only the files you touched
+uv run ruff check --fix <files>  # Lint only the files you touched
+uv run pytest                    # Full test suite with coverage (fails under 90 %)
+uv run pytest tests/test_download.py::test_name   # Single test
+```
+
+### Pre-commit checklist
+
+Always format first, then test, so the test run is final:
+
+1. `uv run ruff format <modified files>`
+2. `uv run ruff check --fix <modified files>`
+3. `uv run pytest`
+
+## Code conventions
+
+### Language
+
+- Code, identifiers, comments, docstrings, log messages, exception messages, test names,
+  commit messages and PR descriptions: **English only**.
+- Design documents under `docs/` (ADRs, study plan) may stay in Spanish; they live on a
+  separate local branch and are not part of the code.
+
+### Naming
+
+- Modules, functions and variables: `snake_case`, named after what they do
+  (`download`, `list_daily_resources`), not after the implementation.
+- Classes and exceptions: `PascalCase`; exceptions end in `Error` (`DownloadError`).
+- Constants: `UPPER_SNAKE_CASE` at module level, with units in the name when relevant
+  (`BASE_DELAY_SECONDS`, `CHUNK_BYTES`).
+- Private helpers start with `_`. Each module exposes a small public surface.
+
+### Docstrings
+
+Google style for every module, class and function, **including private helpers**.
+
+```python
+def _validate(path: Path, expected_size: int) -> None:
+    """Check that a downloaded file is complete and is a readable zip.
+
+    Args:
+        path: File to validate.
+        expected_size: Size in bytes reported by the source.
+
+    Raises:
+        _RetryableError: If the size differs or the archive is corrupt.
+    """
+```
+
+### Type hints
+
+Required on every signature (parameters and return type). Start every module with
+`from __future__ import annotations`; put imports needed only for typing under
+`if TYPE_CHECKING:`.
+
+### Comments
+
+- Explain *why*, not *what*. Reference the ADR section when code implements a decision
+  from it (`# ADR 0001 §4`).
+- When choosing between two viable approaches, leave a trade-off comment:
+
+```python
+# Trade-off: testzip() reads the whole archive again (~300 MB) to verify every CRC.
+# It costs a few seconds per day, but catches a corrupt zip whose size happens to match.
+```
+
+### Errors and logging
+
+- Each module defines its own exception type for failures callers must handle.
+  Never swallow exceptions; never use bare `except:`.
+- Use `logging.getLogger(__name__)`; no `print` outside the CLI. Log retries and
+  skipped work at `WARNING`, normal progress at `INFO`.
+
+### Testability
+
+- Inject external dependencies (`httpx.Client`, `sleep`, clocks) as keyword arguments
+  with production defaults, so tests run without network or real waits.
+- Processing functions take paths and never make requests.
+
+## Testing
+
+- pytest, plain test functions named `test_<behaviour>` in English.
+- No network: use `httpx.MockTransport`. Every test writes under `tmp_path`.
+- Fixtures are small synthetic zips built with `zipfile`.
+- Minimum coverage: 90 % (enforced by `pytest-cov`).
+
+## Git workflow
+
+- Never commit to `main`. Branch per feature: `feat/<topic>`, `fix/<topic>`,
+  `chore/<topic>`, `docs/<topic>`; open a PR into `main`.
+- `docs/plan-de-estudio` and `referencia/ingesta` are local-only branches: never push or
+  merge them.
+- **Atomic commits**: each commit is self-contained and leaves the project working.
+  Keep dependencies, docs, feature code and tests in separate commits.
+- **Conventional Commits**, in English, imperative mood, subject ≤ 72 characters:
+
+```
+feat(ingest): add streaming downloader with retries
+
+- Stream the zip to a .part file next to the destination
+- Validate size against package_show and zip integrity before renaming
+- Retry transient failures (5xx, 408, 429, network errors) with exponential backoff
+- Fail fast on other 4xx responses
+```
+
+  Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`. Scope is the module
+  or area (`ingest`, `deps`, `repo`).
+- No `Co-Authored-By` lines and no AI-generated disclaimers in commits or PRs.
