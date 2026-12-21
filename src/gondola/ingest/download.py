@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import time
 import zipfile
+import zlib
 from typing import TYPE_CHECKING
 
 import httpx
@@ -156,7 +157,9 @@ def _validate(path: Path, expected_size: int) -> None:
     try:
         with zipfile.ZipFile(path) as archive:
             corrupt_member = archive.testzip()
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
+        # testzip() reports a CRC mismatch by returning the member name, but a damaged
+        # deflate stream makes it raise zlib.error (or EOFError) instead.
         raise _RetryableError(f"not a readable zip: {exc}") from exc
     if corrupt_member is not None:
         raise _RetryableError(f"bad CRC in member {corrupt_member}")
