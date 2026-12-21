@@ -4,11 +4,15 @@ version = "0.1.0"
 description = "Lakehouse of Argentine supermarket prices (SEPA) to measure shelf inflation against official CPI."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "duckdb>=2.0.1",
+    "httpx>=0.29.0",
+]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
+    "pytest-cov>=7.1.0",
     "ruff>=0.8",
 ]
 
