@@ -15,6 +15,31 @@ models:
             columns: [price_date, retailer_id, banner_id, store_id, ean]
           config:
             where: "price_date >= current_date - {{ var('tested_days') }}"
+      - relationships_combination:
+          name: fct_daily_prices_store_exists
+          arguments:
+            columns: [retailer_id, banner_id, store_id]
+            to: ref('dim_stores')
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+            # Retailers 9, 11 and 13 publish prices of stores missing from their own store
+            # file (11-4-4001 and 11-2-1098 carry ~230 k rows a day). A source error, so it
+            # warns instead of failing (ADR 0002 §6); without a store the price has no region.
+            severity: warn
+      - relationships_combination:
+          name: fct_daily_prices_retailer_exists
+          arguments:
+            columns: [retailer_id, banner_id]
+            to: ref('dim_retailers')
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+      - relationships_combination:
+          name: fct_daily_prices_product_exists
+          arguments:
+            columns: [ean]
+            to: ref('dim_products')
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
     columns:
       - name: price_date
         description: Day the price was published for.
