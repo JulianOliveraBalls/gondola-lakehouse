@@ -33,3 +33,24 @@ seeds:
                 where: canonical_unit is not null
       - name: notes
         description: Why an unusual spelling maps where it does.
+
+  - name: province_regions
+    description: >
+      INDEC CPI region of each province, keyed by the ISO 3166-2:AR code that SEPA
+      publishes. Buenos Aires maps to Pampeana here; dim_stores moves its stores near the
+      city to GBA, which the INDEC defines as the city plus 24 surrounding districts.
+    columns:
+      - name: province_code
+        description: ISO 3166-2:AR code (AR-M is Mendoza).
+        data_tests:
+          - unique
+          - not_null
+      - name: province_name
+        description: Province name in Spanish.
+      - name: indec_region
+        description: GBA, Pampeana, Noroeste, Noreste, Cuyo or Patagonia.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [GBA, Pampeana, Noroeste, Noreste, Cuyo, Patagonia]

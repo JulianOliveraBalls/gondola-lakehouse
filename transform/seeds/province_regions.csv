@@ -1,0 +1,25 @@
+province_code,province_name,indec_region
+AR-A,Salta,Noroeste
+AR-B,Buenos Aires,Pampeana
+AR-C,Ciudad Autónoma de Buenos Aires,GBA
+AR-D,San Luis,Cuyo
+AR-E,Entre Ríos,Pampeana
+AR-F,La Rioja,Noroeste
+AR-G,Santiago del Estero,Noroeste
+AR-H,Chaco,Noreste
+AR-J,San Juan,Cuyo
+AR-K,Catamarca,Noroeste
+AR-L,La Pampa,Pampeana
+AR-M,Mendoza,Cuyo
+AR-N,Misiones,Noreste
+AR-P,Formosa,Noreste
+AR-Q,Neuquén,Patagonia
+AR-R,Río Negro,Patagonia
+AR-S,Santa Fe,Pampeana
+AR-T,Tucumán,Noroeste
+AR-U,Chubut,Patagonia
+AR-V,Tierra del Fuego,Patagonia
+AR-W,Corrientes,Noreste
+AR-X,Córdoba,Pampeana
+AR-Y,Jujuy,Noroeste
+AR-Z,Santa Cruz,Patagonia
