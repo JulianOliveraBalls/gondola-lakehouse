@@ -25,3 +25,17 @@ models:
         description: Price per reference unit (litre, kilo or unit), in ARS. Feeds the index.
       - name: bronze_version
         description: Bronze version folder the row was read from.
+
+  - name: stg_sepa__products_without_ean
+    description: >
+      Products published without an EAN (productos_ean other than 1), restricted to the
+      current bronze version of each day. Only counted in audit, never kept in silver.
+    columns:
+      - name: price_date
+        description: Day the product was published for.
+      - name: retailer_id
+        description: Retailer (comercio) id, as published.
+      - name: product_code
+        description: The retailer's internal product code, unique only within the retailer.
+      - name: bronze_version
+        description: Bronze version folder the row was read from.
