@@ -1,0 +1,27 @@
+version: 2
+
+# No data tests here: a test on this view would scan the whole bronze history on every
+# build. Prices are tested in silver, on the days each run rewrites.
+
+models:
+  - name: stg_sepa__prices
+    description: >
+      Prices of products with an EAN as published, typed and restricted to the current
+      bronze version of each day. Not deduplicated or validated yet.
+    columns:
+      - name: price_date
+        description: Day the price was published for.
+      - name: retailer_id
+        description: Retailer (comercio) id, as published.
+      - name: banner_id
+        description: Banner (bandera) id within the retailer, as published.
+      - name: store_id
+        description: Store (sucursal) id within the banner, as text to keep leading zeros.
+      - name: ean
+        description: Product EAN, as text to keep leading zeros.
+      - name: list_price
+        description: Shelf price of the package, in ARS.
+      - name: reference_price
+        description: Price per reference unit (litre, kilo or unit), in ARS. Feeds the index.
+      - name: bronze_version
+        description: Bronze version folder the row was read from.
