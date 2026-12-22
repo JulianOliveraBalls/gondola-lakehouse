@@ -13,3 +13,28 @@ models:
           - accepted_values:
               arguments:
                 values: [conflicting_prices, invalid_list_price, invalid_reference_price]
+
+  - name: discarded_daily_products
+    description: >
+      Products without an EAN published per day and retailer, kept out of silver because
+      they cannot be compared across chains (ADR 0002 §3).
+    data_tests:
+      - unique_combination:
+          name: discarded_daily_products_unique_key
+          arguments:
+            columns: [price_date, retailer_id]
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+    columns:
+      - name: price_date
+        description: Day the products were published for.
+      - name: retailer_id
+        description: Retailer (comercio) id, as published.
+      - name: discarded_rows
+        description: Rows without an EAN (one per product and store).
+      - name: discarded_products
+        description: Distinct internal product codes without an EAN.
+      - name: stores
+        description: Distinct stores (banner + store) that published them.
+      - name: bronze_version
+        description: Bronze version the rows were read from.
