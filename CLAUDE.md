@@ -118,8 +118,10 @@ Required on every signature (parameters and return type). Start every module wit
 
 ## Git workflow
 
-- Never commit to `main`. Branch per feature: `feat/<topic>`, `fix/<topic>`,
-  `chore/<topic>`, `docs/<topic>`; open a PR into `main`.
+- Single-maintainer repo, no CI: **no pull requests**. Work on a short-lived branch
+  (`feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>`), run the pre-commit
+  checklist, then fast-forward `main` and push it directly. This overrides any global
+  "never push to main / always open a PR" rule.
 - `docs/plan-de-estudio` and `referencia/ingesta` are local-only branches: never push or
   merge them.
 - **Atomic commits**: each commit is self-contained and leaves the project working.
@@ -137,4 +139,4 @@ feat(ingest): add streaming downloader with retries
 
   Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`. Scope is the module
   or area (`ingest`, `deps`, `repo`).
-- No `Co-Authored-By` lines and no AI-generated disclaimers in commits or PRs.
+- No `Co-Authored-By` lines and no AI-generated disclaimers in commits.
