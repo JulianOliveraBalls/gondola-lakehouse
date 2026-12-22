@@ -103,3 +103,41 @@ models:
                 severity: warn
       - name: province_inferred
         description: True when the retailer did not publish the province.
+
+  - name: dim_products
+    description: >
+      One row per product (EAN) and SCD2 version of its consensus presentation (ADR 0002
+      §2). A size of 1 or less keeps the previous presentation instead of opening a
+      version. Description and brand are type 1.
+    data_tests:
+      - unique_combination:
+          name: dim_products_unique_version
+          arguments:
+            columns: [ean, valid_from]
+      - unique_combination:
+          name: dim_products_one_current_version
+          arguments:
+            columns: [ean]
+          config:
+            where: is_current
+    columns:
+      - name: ean
+        description: Product EAN.
+        data_tests:
+          - not_null
+      - name: valid_from
+        description: First day this presentation was the consensus.
+      - name: valid_to
+        description: Last day of this version; null for the current one.
+      - name: is_current
+        description: True for the latest version of the product.
+      - name: package_quantity
+        description: Consensus size in package_unit.
+      - name: package_unit
+        description: g, ml, m, m2 or unit.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [g, ml, m, m2, unit]
+      - name: retailers
+        description: Retailers that published the product on its last day.

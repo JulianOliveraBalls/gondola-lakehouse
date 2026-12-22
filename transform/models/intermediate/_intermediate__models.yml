@@ -8,3 +8,27 @@ models:
     columns:
       - name: rejection_reason
         description: Null when the row is valid; otherwise why it was kept out of silver.
+
+  - name: int_sepa__daily_product_presentations
+    description: >
+      One row per product (EAN) and day with its most published description and brand,
+      and the presentation most retailers agree on, normalized to g, ml, m, m2 or unit.
+      Input of dim_products.
+    data_tests:
+      - unique_combination:
+          name: int_sepa__daily_product_presentations_unique_key
+          arguments:
+            columns: [price_date, ean]
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+    columns:
+      - name: package_quantity
+        description: >
+          Consensus size in package_unit. Null when no retailer published a usable one
+          (zero, negative or an unknown unit).
+      - name: package_unit
+        description: g, ml, m, m2 or unit.
+      - name: presentation_retailers
+        description: Retailers that publish the consensus presentation.
+      - name: retailers
+        description: Retailers that published the product that day.
