@@ -39,3 +39,35 @@ models:
         description: The retailer's internal product code, unique only within the retailer.
       - name: bronze_version
         description: Bronze version folder the row was read from.
+
+  - name: stg_sepa__stores
+    description: >
+      Stores (retailer + banner + store) as published each day, typed and restricted to
+      the current bronze version.
+    columns:
+      - name: data_date
+        description: Day of the SEPA file.
+      - name: store_type
+        description: Lowercased store type (autoservicio, supermercado, hipermercado, web).
+      - name: locality
+        description: Locality in upper case without accents; null when published as "-".
+      - name: province_code
+        description: ISO 3166-2:AR province code; null when the retailer did not publish one.
+      - name: latitude
+        description: Latitude in decimal degrees.
+      - name: longitude
+        description: Longitude in decimal degrees.
+
+  - name: stg_sepa__retailers
+    description: >
+      Retailers and banners as published each day, typed and restricted to the current
+      bronze version.
+    columns:
+      - name: data_date
+        description: Day of the SEPA file.
+      - name: retailer_id
+        description: Retailer (comercio) id.
+      - name: banner_id
+        description: Banner (bandera) id within the retailer.
+      - name: banner_name
+        description: Name the retailer trades under (Vea, Jumbo, Disco).
