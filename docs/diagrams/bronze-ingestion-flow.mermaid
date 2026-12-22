@@ -1,0 +1,22 @@
+flowchart LR
+    portal["SEPA portal (CKAN)<br/>one zip per day, ~16:20 ART<br/>kept for 7 days"]
+    subgraph ingest["python -m gondola.ingest"]
+        direction TB
+        dl["download.py<br/>.part file, validation, retries"]
+        cv["convert.py<br/>footer by shape, split rows merged<br/>DuckDB COPY, all strings"]
+        st["storage.py<br/>_tmp/ staging + atomic rename"]
+        dl --> cv --> st
+    end
+    subgraph bronze["data/bronze/"]
+        direction TB
+        c["comercio/date=YYYY-MM-DD/version=YYYYMMDDTHHMMSS/comercio.parquet"]
+        s["sucursales/date=.../version=.../sucursales.parquet"]
+        p["productos/date=.../version=.../productos.parquet"]
+    end
+    meta[("data/metadata/ingestion.db<br/>ingestion_runs<br/>PK (run_id, data_date)<br/>status: running, success, failed,<br/>not_published, skipped")]
+    silver["silver (phase 2)<br/>reads the version of the latest<br/>success row, not the newest folder<br/>ADR 0001 §3"]
+    portal --> dl
+    st --> c & s & p
+    st -. "one row per run and day" .-> meta
+    meta --> silver
+    bronze --> silver
