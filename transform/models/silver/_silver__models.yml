@@ -30,3 +30,76 @@ models:
         description: Price per reference unit, in ARS. Always > 0. Feeds the index.
       - name: bronze_version
         description: Bronze version the row was read from.
+
+  - name: dim_retailers
+    description: >
+      One row per retailer and banner, with the attributes of the last day it was
+      published. Not historized (ADR 0002 §2).
+    data_tests:
+      - unique_combination:
+          name: dim_retailers_unique_key
+          arguments:
+            columns: [retailer_id, banner_id]
+    columns:
+      - name: retailer_id
+        description: Retailer (comercio) id.
+      - name: banner_id
+        description: Banner (bandera) id within the retailer.
+      - name: banner_name
+        description: Name the retailer trades under (Vea, Jumbo, Disco).
+      - name: first_seen_date
+        description: First day the retailer and banner were published.
+      - name: last_seen_date
+        description: Last day they were published; before the latest day means they stopped.
+
+  - name: dim_stores
+    description: >
+      One row per store (retailer + banner + store) and SCD2 version of province,
+      locality and type, derived from the daily history (ADR 0002 §2). Name, address and
+      coordinates are type 1 and take the last published value.
+    data_tests:
+      - unique_combination:
+          name: dim_stores_unique_version
+          arguments:
+            columns: [retailer_id, banner_id, store_id, valid_from]
+      - unique_combination:
+          name: dim_stores_one_current_version
+          arguments:
+            columns: [retailer_id, banner_id, store_id]
+          config:
+            where: is_current
+    columns:
+      - name: valid_from
+        description: First day this version was published.
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: Last day of this version; null for the current one.
+      - name: is_current
+        description: True for the latest version of the store.
+      - name: last_seen_date
+        description: Last day this version was published.
+      - name: province_code
+        description: ISO 3166-2:AR code, inferred from the nearest store when not published.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: indec_region
+        description: >
+          INDEC CPI region. Stores of Buenos Aires province within gba_radius_km of the
+          city centre are GBA, an approximation of the city plus its 24 districts.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: store_type
+        description: autoservicio, supermercado, hipermercado or web.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [autoservicio, supermercado, hipermercado, web]
+              config:
+                severity: warn
+      - name: province_inferred
+        description: True when the retailer did not publish the province.

@@ -28,6 +28,11 @@ vars:
   # Days the data tests look back. Older days are not rebuilt (see lookback in
   # int_sepa__prices_classified), so testing them again on every run would only rescan the whole history.
   tested_days: 8
+  # INDEC GBA region (dim_stores): stores of Buenos Aires province within this radius of
+  # the city centre (Obelisco) count as GBA. Covers the 24 districts around the city.
+  gba_centre_latitude: -34.6037
+  gba_centre_longitude: -58.3816
+  gba_radius_km: 40
 
 data_tests:
   gondola:
