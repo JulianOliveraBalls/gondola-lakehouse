@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_metadata__current_versions
+    description: Current bronze version of each data date, taken from ingestion_runs.
+    columns:
+      - name: data_date
+        description: Day the SEPA file refers to.
+        data_tests:
+          - unique
+          - not_null
+      - name: version
+        description: Bronze version folder written by the latest successful run of that day.
+        data_tests:
+          - not_null
