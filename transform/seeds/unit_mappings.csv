@@ -1,0 +1,59 @@
+unit_key,canonical_unit,factor,notes
+cc,ml,1,
+cj,unit,1,box
+cl,ml,10,centilitre
+cm,ml,1,"retailer 47 uses cm for cubic centimetres (X950CC)"
+cm3,ml,1,
+cmq,ml,1,UN/CEFACT cubic centimetre
+cmt,m,0.01,UN/CEFACT centimetre
+cu,unit,1,
+dm3,ml,1000,
+dmq,ml,1000,UN/CEFACT cubic decimetre
+ea,unit,1,each
+g,g,1,
+gr,g,1,
+gr1,g,1,
+grm,g,1,UN/CEFACT gram
+grs,g,1,
+hjs,unit,1,sheets
+kg,g,1000,
+kgm,g,1000,UN/CEFACT kilogram
+kgr,g,1000,
+l,ml,1000,
+litros,ml,1000,
+lm1,,,"unknown: retailer 10 code whose reference price matches no unit"
+lt,ml,1000,
+ltr,ml,1000,UN/CEFACT litre
+m,m,1,
+m2,m2,1,
+m21,m2,1,"retailer 10: toilet paper priced per square metre"
+mi,ml,1,"typo for ml (retailer 9)"
+mil,,,"unknown: retailer 10 code whose reference price matches no unit"
+ml,ml,1,
+ml1,ml,1,
+mt,m,1,
+mtr,m,1,UN/CEFACT metre
+pan,unit,1,"paños (sheets)"
+paque,unit,1,pack
+par,unit,1,pair sold as one item
+paños,unit,1,sheets
+pc,unit,1,"piece; retailer 23 uses it for every product"
+pck,unit,1,pack
+pie,unit,1,piece
+precio x 1 kg,g,1000,retailer 8 reference label
+precio x 1 litro,ml,1000,retailer 8 reference label
+precio x 10 mts,m,10,retailer 8 reference label
+precio x 10 paños,unit,10,retailer 8 reference label
+precio x 10 unid,unit,10,retailer 8 reference label
+precio x 100 cc,ml,100,retailer 8 reference label
+precio x 100 gr,g,100,retailer 8 reference label
+precio x 100 ml,ml,100,retailer 8 reference label
+precio x 1000 cc,ml,1000,retailer 8 reference label
+precio x 1000 ml,ml,1000,retailer 8 reference label
+precio x metro,m,1,retailer 8 reference label
+precio x unidad,unit,1,retailer 8 reference label
+ud,unit,1,
+un,unit,1,
+uni,unit,1,
+unida,unit,1,
+unidad,unit,1,

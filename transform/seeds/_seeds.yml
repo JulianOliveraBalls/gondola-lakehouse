@@ -1,0 +1,35 @@
+version: 2
+
+seeds:
+  - name: unit_mappings
+    description: >
+      Canonical unit and conversion factor for every unit of measure the retailers publish,
+      keyed by the normalized raw unit (macro unit_key). Used to compare package sizes
+      across retailers and to check reference prices. Written by hand from the units seen
+      in bronze; a new spelling must be added here.
+    config:
+      column_types:
+        unit_key: varchar
+        canonical_unit: varchar
+        factor: decimal(18, 4)
+        notes: varchar
+    columns:
+      - name: unit_key
+        description: Raw unit lowercased, trimmed and without a trailing dot.
+        data_tests:
+          - unique
+          - not_null
+      - name: canonical_unit
+        description: g, ml, m, m2 or unit. Null when the raw unit cannot be interpreted.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [g, ml, m, m2, unit]
+      - name: factor
+        description: Amount of canonical_unit in one raw unit (kg -> 1000 g).
+        data_tests:
+          - not_null:
+              config:
+                where: canonical_unit is not null
+      - name: notes
+        description: Why an unusual spelling maps where it does.

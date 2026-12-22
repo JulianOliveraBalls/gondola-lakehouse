@@ -33,3 +33,7 @@ data_tests:
   gondola:
     +store_failures: true
     +schema: audit
+
+seeds:
+  gondola:
+    +schema: seeds
