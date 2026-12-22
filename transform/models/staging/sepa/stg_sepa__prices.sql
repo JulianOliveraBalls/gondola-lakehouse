@@ -5,21 +5,8 @@
 -- so they run day by day in int_sepa__prices_classified instead of over the whole history.
 -- event_time lets the microbatch model filter this view to one day, which DuckDB pushes
 -- down to the date= partition of bronze.
-with current_versions as (
-    select * from {{ ref('stg_metadata__current_versions') }}
-),
-
-products as (
-    select * from {{ source('bronze', 'productos') }}
-),
-
-current_rows as (
-    select products.*
-    from products
-    inner join current_versions
-        on
-            products.date = current_versions.data_date
-            and products.version = current_versions.version
+with current_rows as (
+    {{ current_version_rows(source('bronze', 'productos')) }}
 ),
 
 -- ADR 0002 §3: products without an EAN only have a code that is unique within a retailer,

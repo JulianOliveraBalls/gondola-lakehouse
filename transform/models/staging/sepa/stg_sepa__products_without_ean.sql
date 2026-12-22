@@ -5,21 +5,8 @@
 -- in audit. The filter is the exact complement of stg_sepa__prices, so between the two
 -- views every current row is accounted for. Like stg_sepa__prices, event_time lets a
 -- microbatch model read one date= partition of bronze instead of the whole history.
-with current_versions as (
-    select * from {{ ref('stg_metadata__current_versions') }}
-),
-
-products as (
-    select * from {{ source('bronze', 'productos') }}
-),
-
-current_rows as (
-    select products.*
-    from products
-    inner join current_versions
-        on
-            products.date = current_versions.data_date
-            and products.version = current_versions.version
+with current_rows as (
+    {{ current_version_rows(source('bronze', 'productos')) }}
 )
 
 select
