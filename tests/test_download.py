@@ -80,7 +80,7 @@ def test_truncated_zip_is_retried_until_complete(tmp_path: Path) -> None:
     download(URL, dest, len(ZIP), client=client_for([truncated, truncated, complete]), sleep=sleep)
 
     assert dest.read_bytes() == ZIP
-    assert sleep.delays == [1, 2]
+    assert sleep.delays == [30, 60]
     assert list(dest.parent.iterdir()) == [dest]
 
 
@@ -92,7 +92,7 @@ def test_truncated_zip_never_reaches_destination(tmp_path: Path) -> None:
         download(URL, dest, len(ZIP), client=client_for([truncated] * 5), sleep=sleep)
 
     assert list(tmp_path.iterdir()) == []
-    assert sleep.delays == [1, 2, 4, 8]
+    assert sleep.delays == [30, 60, 120, 240]
 
 
 def test_corrupt_zip_with_expected_size_never_reaches_destination(tmp_path: Path) -> None:
