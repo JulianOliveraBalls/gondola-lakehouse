@@ -17,6 +17,17 @@ models:
     staging:
       +materialized: view
       +schema: staging
+    intermediate:
+      +schema: intermediate
+    silver:
+      +schema: silver
+    audit:
+      +schema: audit
+
+vars:
+  # Days the data tests look back. Older days are not rebuilt (see lookback in
+  # int_sepa__prices_classified), so testing them again on every run would only rescan the whole history.
+  tested_days: 8
 
 data_tests:
   gondola:

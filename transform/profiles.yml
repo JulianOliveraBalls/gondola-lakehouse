@@ -6,7 +6,9 @@ gondola:
     dev:
       type: duckdb
       path: "{{ env_var('GONDOLA_DATA_DIR', '../data') }}/gondola.duckdb"
-      threads: 4
+      # One model at a time: each silver batch holds a whole day (~14 M rows) in memory,
+      # and two batches side by side spill to disk and run ~20x slower.
+      threads: 1
       extensions:
         - sqlite
       attach:

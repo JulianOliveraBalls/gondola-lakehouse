@@ -1,0 +1,32 @@
+version: 2
+
+# A broken key here is a bug in our own logic, not in the source: it fails the build
+# (ADR 0002 §6). Tests only look at the days a run can rewrite (var tested_days).
+
+models:
+  - name: fct_daily_prices
+    description: >
+      One price per product (EAN), store (retailer + banner + store) and day, from the
+      current bronze version, without exact duplicates or rejected rows.
+    data_tests:
+      - unique_combination:
+          name: fct_daily_prices_unique_key
+          arguments:
+            columns: [price_date, retailer_id, banner_id, store_id, ean]
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+    columns:
+      - name: price_date
+        description: Day the price was published for.
+        data_tests:
+          - not_null:
+              config:
+                where: "price_date >= current_date - {{ var('tested_days') }}"
+      - name: ean
+        description: Product EAN.
+      - name: list_price
+        description: Shelf price of the package, in ARS. Always > 0.
+      - name: reference_price
+        description: Price per reference unit, in ARS. Always > 0. Feeds the index.
+      - name: bronze_version
+        description: Bronze version the row was read from.

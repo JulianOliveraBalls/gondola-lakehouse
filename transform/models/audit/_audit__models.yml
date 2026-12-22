@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: rejected_daily_prices
+    description: >
+      Prices kept out of fct_daily_prices, with the reason. Source errors land here
+      instead of failing the run (ADR 0002 §6).
+    columns:
+      - name: rejection_reason
+        description: conflicting_prices, invalid_list_price or invalid_reference_price.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [conflicting_prices, invalid_list_price, invalid_reference_price]
