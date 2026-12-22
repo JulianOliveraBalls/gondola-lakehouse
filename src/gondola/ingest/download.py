@@ -24,7 +24,9 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5
-BASE_DELAY_SECONDS = 1.0
+# Waits of 30, 60, 120 and 240 s (~7.5 min in total) ride out a short network outage;
+# with 1 s, a two-minute cut failed every remaining day of a run.
+BASE_DELAY_SECONDS = 30.0
 CHUNK_BYTES = 1024 * 1024
 TIMEOUT_SECONDS = 30.0
 # A 404 for a file that package_show does list will not fix itself by waiting.
