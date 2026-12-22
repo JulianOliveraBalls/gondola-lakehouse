@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Daily SEPA files as published, all columns as strings, one folder per date and
+      version (ADR 0001). The date and version columns come from the Hive partitions.
+    config:
+      meta:
+        formatter: template
+        external_location: >-
+          read_parquet(
+            '{{ env_var('GONDOLA_DATA_DIR', '../data') }}/bronze/$name/*/*/*.parquet',
+            hive_partitioning = true,
+            hive_types = {'date': 'DATE', 'version': 'VARCHAR'}
+          )
+    tables:
+      - name: productos
+        description: One row per product, store and day, as published by each retailer.
+      - name: sucursales
+        description: One row per store (retailer + banner + store) and day.
+      - name: comercio
+        description: One row per retailer and banner and day.
+
+  - name: metadata
+    description: SQLite metadata written by the ingestion (gondola.ingest).
+    database: metadata
+    schema: main
+    tables:
+      - name: ingestion_runs
+        description: One row per run and day, with the outcome and the bronze version written.

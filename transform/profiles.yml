@@ -1,0 +1,17 @@
+# Local DuckDB warehouse. GONDOLA_DATA_DIR points at the data/ folder of the repo;
+# the default assumes dbt runs from this transform/ folder.
+gondola:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GONDOLA_DATA_DIR', '../data') }}/gondola.duckdb"
+      threads: 4
+      extensions:
+        - sqlite
+      attach:
+        # ingestion_runs decides which bronze version of each day is current (ADR 0001 §3).
+        - path: "{{ env_var('GONDOLA_DATA_DIR', '../data') }}/metadata/ingestion.db"
+          type: sqlite
+          alias: metadata
+          read_only: true
