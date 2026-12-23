@@ -1,0 +1,61 @@
+name: CI
+
+# Pull requests only: main is protected and only changes through them, so running again
+# after the merge would repeat the same check.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the branch cancels the run of the previous one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Trade-off: one job instead of lint, test and dbt in parallel. Everything takes about a
+  # minute, and each extra job would install the same dependencies again.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GONDOLA_DATA_DIR: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+
+      - name: Python tests
+        run: uv run pytest
+
+      # The real bronze is not in the repo: dbt runs on two synthetic days.
+      - name: Synthetic bronze
+        run: uv run python -m tests.synthetic_lake "$GONDOLA_DATA_DIR"
+
+      # Without the event-time range the microbatch models would build every day since
+      # 2026-12-15, a bit slower each week.
+      - name: dbt build
+        working-directory: transform
+        run: >
+          uv run dbt build
+          --event-time-start "$(date -u -d yesterday +%F)"
+          --event-time-end "$(date -u -d tomorrow +%F)"
+          --vars "{index_base_month: '$(date -u -d yesterday +%Y-%m-01)', index_min_price_days: 1}"
+
+      # Data tests also pass on an empty table, so check that prices reached the last model.
+      - name: Gold is not empty
+        run: >
+          uv run python -c "import duckdb, sys;
+          rows = duckdb.connect('$GONDOLA_DATA_DIR/gondola.duckdb')
+          .sql('select count(*) from gold.fct_price_index_vs_cpi').fetchone()[0];
+          print(rows, 'rows'); sys.exit(rows == 0)"
