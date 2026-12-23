@@ -9,7 +9,7 @@ in every branch, every day. That is about 14 million rows per day, and the porta
 so history exists only if the pipeline ingests every day.
 
 > **Status:** phase 1 (ingestion to bronze) runs daily on real data. Phase 2 (silver and gold with dbt) is in
-> progress: the silver price fact is built. See the [roadmap](#roadmap).
+> progress: silver is complete and gold, the price index, is next. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -24,15 +24,19 @@ flowchart LR
     end
     subgraph dbt["Phase 2 · dbt on DuckDB (transform/)"]
         stg["staging<br/>typed views"]
-        silver[("silver<br/>fct_daily_prices")]
-        audit[("audit<br/>rejected rows")]
+        int["intermediate<br/>daily microbatches"]
+        seeds["seeds<br/>units, regions, basket, CPI"]
+        silver[("silver<br/>fct_daily_prices<br/>dim_products · dim_stores · dim_retailers")]
+        audit[("audit<br/>rejected rows, source checks")]
         gold[("gold<br/>price index vs CPI")]
     end
     portal --> bronze
     portal -.-> meta
     bronze --> stg
     meta -- "current version per day" --> stg
-    stg --> silver & audit
+    stg --> int
+    seeds --> int & gold
+    int --> silver & audit
     silver --> gold
 ```
 
@@ -40,8 +44,9 @@ flowchart LR
 |---|---|---|
 | **Bronze** | The SEPA files as published, every column a string, one folder per day and version | Download, validate, convert to Parquet in `_tmp/`, publish with an atomic rename. One row per run and day in `ingestion_runs` |
 | **Staging** | Views: typed columns, current version of each day, products with an EAN only | dbt views; no data is copied |
-| **Silver** | `fct_daily_prices`: one price per product (EAN) × store × day, deduplicated and validated. Keys and prices only; descriptive attributes go to dimensions | A dbt microbatch table reads bronze once per day (delete + insert per day) and classifies each row; the fact is a view over its valid rows. The last 7 days are rebuilt on every run to pick up late or republished files |
-| **Audit** | `rejected_daily_prices`: rows kept out of silver, with the reason (conflicting prices, price ≤ 0 or null) | A view over the same daily table; a test warns with a summary per day, retailer and reason |
+| **Seeds** | Small reference tables kept in the repo: unit conversions, INDEC region of each province, the products of the index basket and the official CPI (INDEC by region, DEIE for Mendoza) | CSV files loaded by dbt |
+| **Silver** | `fct_daily_prices`: one price per product (EAN) × store × day, deduplicated and validated, keys and prices only. `dim_products` and `dim_stores` keep the history of the package size and the location (SCD2); `dim_retailers` has one row per banner | A dbt microbatch table reads bronze once per day (delete + insert per day) and classifies each row; the fact is a view over its valid rows. The last 7 days are rebuilt on every run to pick up late or republished files |
+| **Audit** | `rejected_daily_prices`: rows kept out of silver, with the reason (conflicting prices, price ≤ 0 or null, placeholder prices). `discarded_daily_products`: products without an EAN. `daily_reference_price_checks`: whether each retailer's reference price follows from its list price | A view and small daily tables; tests warn with a summary per day and retailer |
 | **Gold** | Monthly price index (Jevons) by region and category, compared with the INDEC and DEIE Mendoza CPI | Planned |
 
 Key decisions, recorded in ADRs before any code:
@@ -52,8 +57,14 @@ Key decisions, recorded in ADRs before any code:
   successful run in `ingestion_runs`.
 - **A retailer's bad data does not stop the day.** Invalid rows go to `audit` with a warning. A duplicated key in
   silver is a bug in our own logic and fails the build.
-- **The index uses the reference price** (per litre, kilo or unit), so a smaller package at the same price shows as
-  inflation (shrinkflation).
+- **Cleaning belongs to silver.** Bad prices are rejected before the fact, so gold only holds the rules of the index.
+- **History is derived, not snapshotted.** The SCD2 versions come from the daily files in bronze, so the dimensions
+  can be rebuilt at any time and `valid_from` is the day of the data, not of the run.
+- **The index will use a price per litre, kilo or unit**, so a smaller package at the same price shows as inflation
+  (shrinkflation). It is computed from the list price and the package size: some retailers publish the list price
+  again as the reference price.
+- **The basket is packaged food and drinks:** 145 products sold in the six INDEC regions. Fresh products are left out
+  for now, because their codes only mean something within one chain.
 
 Detailed diagrams of phase 1: [ingestion flow](docs/diagrams/bronze-ingestion-flow.mermaid) ·
 [bronze data model](docs/diagrams/bronze-data-model.mermaid).
@@ -101,7 +112,8 @@ Exit code `0` if no day failed, `1` if any failed, `2` if the portal could not b
 ```bash
 uv run dbt build                                    # every model and test
 uv run dbt build -s +fct_daily_prices               # silver prices and their upstream
-uv run dbt run -s fct_daily_prices --event-time-start 2026-12-18 --event-time-end 2026-12-19   # rebuild one day
+# Rebuild the prices of one day (fct_daily_prices is a view over this table)
+uv run dbt run -s int_sepa__prices_classified --event-time-start 2026-12-18 --event-time-end 2026-12-19
 ```
 
 dbt reads `../data` by default; set `GONDOLA_DATA_DIR` to use another lakehouse root. The warehouse is
@@ -114,9 +126,11 @@ src/gondola/ingest/    # Phase 1: CKAN discovery, download, convert, storage, me
 tests/                 # pytest for the ingestion, no network access
 transform/             # Phase 2: dbt project
 ├── models/staging/    # Typed views over bronze and ingestion_runs
-├── models/intermediate/  # Daily microbatch table: deduplication and rejection reasons
-├── models/silver/     # fct_daily_prices (view of valid rows)
-├── models/audit/      # rejected_daily_prices
+├── models/intermediate/  # Daily microbatches: deduplication, rejection reasons, presentations
+├── models/silver/     # fct_daily_prices, dim_products, dim_stores, dim_retailers
+├── models/audit/      # Rejected rows and checks on the source
+├── macros/            # Shared SQL: SCD2 versions, unit keys, distances
+├── seeds/             # Units, regions, index basket, INDEC and DEIE CPI
 └── tests/             # Generic and singular data tests
 docs/diagrams/         # Mermaid sources
 data/                  # Local lakehouse (git-ignored): bronze/, metadata/, gondola.duckdb
@@ -137,9 +151,9 @@ dbt tests only check the last 8 days, the ones a run can rewrite.
 ## Roadmap
 
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
-- [ ] **Phase 2 · Silver and gold:** dbt on DuckDB. Done: staging and the silver price fact with daily microbatches
-  and quality tests. Next: store and product dimensions with SCD2 snapshots, category seed, monthly price index vs
-  the CPI, CI with GitHub Actions, dashboard. Later, the same project on Snowflake.
+- [ ] **Phase 2 · Silver and gold:** dbt on DuckDB. Done: silver (price fact with daily microbatches,
+  dimensions with SCD2, rejected rows and source checks), the index basket and the official CPI seeds. Next: monthly
+  price index vs the CPI, CI with GitHub Actions, dashboard. Later, the same project on Snowflake.
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
 

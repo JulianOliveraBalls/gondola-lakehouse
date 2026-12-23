@@ -25,9 +25,10 @@ src/gondola/
 tests/                 # pytest, no network access
 transform/             # dbt project (dbt-duckdb); run dbt from this folder
 ├── models/staging/    # Typed views over bronze and ingestion_runs
-├── models/intermediate/  # int_sepa__prices_classified: microbatch per day
-├── models/silver/     # fct_daily_prices (view of valid rows)
-├── models/audit/      # Rows rejected from silver
+├── models/intermediate/  # int_sepa__prices_classified and other microbatches per day
+├── models/silver/     # fct_daily_prices (view of valid rows) and dimensions
+├── models/audit/      # Rows rejected from silver and checks on the source
+├── seeds/             # Units, regions, index basket, INDEC and DEIE CPI
 └── tests/             # Generic and singular data tests
 ```
 
