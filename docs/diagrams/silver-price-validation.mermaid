@@ -1,0 +1,12 @@
+flowchart TD
+    row["Price row of the day<br/>current bronze version"] --> ean{"Has an EAN?"}
+    ean -- "no" --> discarded["audit.discarded_daily_products<br/>only counted"]
+    ean -- "yes" --> dedup["Collapse exact duplicates"]
+    dedup --> conflict{"Two prices for<br/>the same key?"}
+    conflict -- "yes" --> rejected["audit.rejected_daily_prices<br/>with the reason"]
+    conflict -- "no" --> valid{"List and reference<br/>price above 0?"}
+    valid -- "no" --> rejected
+    valid -- "yes" --> placeholder{"Placeholder price?<br/>same amount on 100+<br/>unrelated products"}
+    placeholder -- "yes" --> rejected
+    placeholder -- "no" --> fact[("silver.fct_daily_prices")]
+    rejected -.-> warn["Test warns, the day still loads"]

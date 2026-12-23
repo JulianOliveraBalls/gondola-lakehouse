@@ -8,67 +8,215 @@ The source is **SEPA** (Precios Claros): every large retailer in Argentina must 
 in every branch, every day. That is about 14 million rows per day, and the portal only keeps the last 7 days online,
 so history exists only if the pipeline ingests every day.
 
-> **Status:** phase 1 (ingestion to bronze) runs daily on real data. Phase 2 (silver and gold with dbt) is in
-> progress: silver and gold, the price index, are built and tested in CI; the dashboard is next. See the [roadmap](#roadmap).
+> **Status:** ingestion, silver and gold run on real data, with CI on every pull request. The index starts in January
+> 2027, the first complete month, so its first monthly change comparable with the CPI is February's. Next: a public
+> Streamlit dashboard. See the [roadmap](#roadmap).
 
 ## Architecture
 
-Medallion architecture on DuckDB and Parquet, all local:
-
 ```mermaid
 flowchart LR
-    portal["SEPA portal (CKAN)<br/>one zip per day<br/>kept for 7 days"]
-    subgraph ingest["Phase 1 · python -m gondola.ingest"]
-        bronze[("bronze<br/>Parquet, all strings<br/>date= / version=")]
+    portal["SEPA portal (CKAN)<br/>one zip per day, kept 7 days"]
+    cpi["Official CPI<br/>INDEC by region · DEIE Mendoza"]
+
+    subgraph ingest["Ingestion · Python"]
+        bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
         meta[("ingestion_runs<br/>SQLite")]
     end
-    subgraph dbt["Phase 2 · dbt on DuckDB (transform/)"]
-        stg["staging<br/>typed views"]
-        int["intermediate<br/>daily microbatches"]
-        seeds["seeds<br/>units, regions, basket, CPI"]
-        silver[("silver<br/>fct_daily_prices<br/>dim_products · dim_stores · dim_retailers")]
-        audit[("audit<br/>rejected rows, source checks")]
-        gold[("gold<br/>price index vs CPI")]
+
+    subgraph dbt["Transformation · dbt on DuckDB"]
+        staging["Staging<br/>typed views"]
+        intermediate["Intermediate<br/>one batch per day"]
+        seeds["Seeds<br/>basket, units, regions, CPI"]
+        silver[("Silver<br/>price fact + dimensions")]
+        audit[("Audit<br/>rejected rows, source checks")]
+        gold[("Gold<br/>price index vs CPI")]
     end
+
+    dashboard["Dashboard<br/>Streamlit (planned)"]
+
     portal --> bronze
     portal -.-> meta
-    bronze --> stg
-    meta -- "current version per day" --> stg
-    stg --> int
-    seeds --> int & gold
-    int --> silver & audit
+    cpi --> seeds
+    bronze --> staging
+    meta -- "current version of each day" --> staging
+    staging --> intermediate
+    seeds --> intermediate
+    seeds --> gold
+    intermediate --> silver
+    intermediate --> audit
     silver --> gold
+    gold -.-> dashboard
 ```
 
-| Layer | What it holds | How it is built |
-|---|---|---|
-| **Bronze** | The SEPA files as published, every column a string, one folder per day and version | Download, validate, convert to Parquet in `_tmp/`, publish with an atomic rename. One row per run and day in `ingestion_runs` |
-| **Staging** | Views: typed columns, current version of each day, products with an EAN only | dbt views; no data is copied |
-| **Seeds** | Small reference tables kept in the repo: unit conversions, INDEC region of each province, the products of the index basket and the official CPI (INDEC by region, DEIE for Mendoza) | CSV files loaded by dbt |
-| **Silver** | `fct_daily_prices`: one price per product (EAN) × store × day, deduplicated and validated, keys and prices only. `dim_products` and `dim_stores` keep the history of the package size and the location (SCD2); `dim_retailers` has one row per banner | A dbt microbatch table reads bronze once per day (delete + insert per day) and classifies each row; the fact is a view over its valid rows. The last 7 days are rebuilt on every run to pick up late or republished files |
-| **Audit** | `rejected_daily_prices`: rows kept out of silver, with the reason (conflicting prices, price ≤ 0 or null, placeholder prices). `discarded_daily_products`: products without an EAN. `daily_reference_price_checks`: whether each retailer's reference price follows from its list price | A view and small daily tables; tests warn with a summary per day and retailer |
-| **Gold** | `fct_price_index`: monthly shelf price index (Jevons, January 2027 = 100) for the six INDEC regions and Mendoza, by category. `fct_price_index_vs_cpi`: the same index next to the INDEC and DEIE Mendoza CPI. Empty until January 2027 has 10 days of prices | One monthly microbatch averages the basket prices by product and store; the index tables are rebuilt in full, with a contract on their columns |
+> Diagram source: [`docs/diagrams/architecture.mermaid`](docs/diagrams/architecture.mermaid)
 
-Key decisions, recorded in ADRs before any code:
+| Layer | What it holds |
+|---|---|
+| **Bronze** | The SEPA files as published, one folder per day and version |
+| **Silver** | One valid price per product, store and day, plus the product, store and retailer dimensions |
+| **Audit** | What was kept out of silver and why, and checks on what the retailers publish |
+| **Gold** | The monthly shelf price index by region and category, next to the official CPI |
 
-- **The day is the unit of work.** Ingestion succeeds or fails per day, and silver rebuilds per day, so reruns are
-  idempotent and a late day never overwrites later ones.
-- **The current version comes from metadata, not from the newest folder.** Silver reads the version of the latest
-  successful run in `ingestion_runs`.
-- **A retailer's bad data does not stop the day.** Invalid rows go to `audit` with a warning. A duplicated key in
-  silver is a bug in our own logic and fails the build.
-- **Cleaning belongs to silver.** Bad prices are rejected before the fact, so gold only holds the rules of the index.
-- **History is derived, not snapshotted.** The SCD2 versions come from the daily files in bronze, so the dimensions
-  can be rebuilt at any time and `valid_from` is the day of the data, not of the run.
-- **The index uses a price per litre, kilo or unit**, so a smaller package at the same price shows as inflation
-  (shrinkflation). It is computed from the list price and the package size: some retailers publish the list price
-  again as the reference price. The sizes are fixed in a seed and a change is confirmed by hand, because the size most
-  retailers publish also moves when a chain stops publishing.
-- **The basket is packaged food and drinks:** 145 products sold in the six INDEC regions. Fresh products are left out
-  for now, because their codes only mean something within one chain.
+### From a published price to silver
 
-Detailed diagrams of phase 1: [ingestion flow](docs/diagrams/bronze-ingestion-flow.mermaid) ·
+About 14 million rows a day go through the same checks. A retailer's bad data never stops the day: the row goes to
+`audit` with its reason and a test warns.
+
+```mermaid
+flowchart TD
+    row["Price row of the day<br/>current bronze version"] --> ean{"Has an EAN?"}
+    ean -- "no" --> discarded["audit.discarded_daily_products<br/>only counted"]
+    ean -- "yes" --> dedup["Collapse exact duplicates"]
+    dedup --> conflict{"Two prices for<br/>the same key?"}
+    conflict -- "yes" --> rejected["audit.rejected_daily_prices<br/>with the reason"]
+    conflict -- "no" --> valid{"List and reference<br/>price above 0?"}
+    valid -- "no" --> rejected
+    valid -- "yes" --> placeholder{"Placeholder price?<br/>same amount on 100+<br/>unrelated products"}
+    placeholder -- "yes" --> rejected
+    placeholder -- "no" --> fact[("silver.fct_daily_prices")]
+    rejected -.-> warn["Test warns, the day still loads"]
+```
+
+> Diagram source: [`docs/diagrams/silver-price-validation.mermaid`](docs/diagrams/silver-price-validation.mermaid)
+
+### From silver to the price index
+
+```mermaid
+flowchart TD
+    prices[("fct_daily_prices")] --> filter["Keep the 145 basket products"]
+    filter --> unit["Unit price = list price / package size"]
+    unit --> monthly["Monthly average<br/>by product and store"]
+    monthly --> days{"10+ days with a price<br/>in the month and in<br/>the base month?"}
+    days -- "no" --> out["Left out of that month"]
+    days -- "yes" --> relative["Price relative<br/>month / base month"]
+    relative --> item["Jevons index per basket item<br/>geometric mean of the relatives"]
+    item --> category["Index per category<br/>every item weighs the same"]
+    category --> compare["Compare with the CPI<br/>of the same geography and base"]
+    official["INDEC: six regions<br/>DEIE: Mendoza"] --> compare
+```
+
+> Diagram source: [`docs/diagrams/gold-price-index.mermaid`](docs/diagrams/gold-price-index.mermaid)
+
+- **Basket:** 145 packaged foods and drinks, grouped in 37 items and sold in the six INDEC regions. Fresh products are
+  left out for now, because their codes only mean something within one chain. That makes the meat and vegetable
+  classes not directly comparable with the CPI.
+- **Unit price:** a smaller package at the same price shows as inflation (shrinkflation). It is computed from the list
+  price, because some retailers publish the list price again as the reference price.
+- **Geography:** six INDEC regions against the INDEC CPI, and Mendoza against the CPI of its statistics office (DEIE).
+
+### Data model
+
+```mermaid
+erDiagram
+    dim_retailers ||--o{ dim_stores : "runs"
+    dim_stores ||--o{ fct_daily_prices : "publishes"
+    dim_products ||--o{ fct_daily_prices : "is priced in"
+    basket_products }o--|| dim_products : "selects"
+    basket_products ||--o{ int_basket_monthly_prices : "defines"
+    fct_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    int_basket_monthly_prices }o--o{ fct_price_index : "feeds"
+    fct_price_index ||--o| fct_price_index_vs_cpi : "compared in"
+
+    fct_daily_prices {
+        date price_date PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        decimal list_price "shelf price, ARS"
+        decimal reference_price "as published"
+        decimal promo1_unit_price
+        decimal promo2_unit_price
+        string bronze_version
+    }
+    dim_retailers {
+        string retailer_id PK
+        string banner_id PK
+        string banner_name "Vea, Jumbo, Disco"
+        date first_seen_date
+        date last_seen_date
+    }
+    dim_stores {
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        date valid_from PK "SCD2"
+        date valid_to
+        bool is_current
+        string province_code
+        string indec_region
+        string locality
+        string store_type
+    }
+    dim_products {
+        string ean PK
+        date valid_from PK "SCD2"
+        date valid_to
+        bool is_current
+        decimal package_quantity
+        string package_unit "g, ml, m, m2, unit"
+        string product_description
+        string brand
+    }
+    basket_products {
+        string ean PK
+        string basket_item "rice, milk"
+        string coicop_code "class in the CPI"
+        decimal package_quantity
+        string package_unit
+    }
+    int_basket_monthly_prices {
+        date price_month PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        double unit_price "ARS per g, ml or unit"
+        int price_days
+    }
+    fct_price_index {
+        string geography_type PK "region, province"
+        string geography PK
+        string category_code PK
+        date price_month PK
+        date base_month
+        decimal index_value "base month = 100"
+        int items
+        int products
+        int series
+        int stores
+        int retailers
+    }
+    fct_price_index_vs_cpi {
+        string geography_type PK
+        string geography PK
+        string category_code PK
+        date price_month PK
+        string cpi_source "INDEC, DEIE"
+        decimal shelf_index
+        decimal cpi_index
+        decimal shelf_monthly_change_pct
+        decimal cpi_monthly_change_pct
+        decimal index_gap_points
+    }
+```
+
+> Diagram source: [`docs/diagrams/silver-gold-data-model.mermaid`](docs/diagrams/silver-gold-data-model.mermaid)
+
+More diagrams: [bronze ingestion flow](docs/diagrams/bronze-ingestion-flow.mermaid) ·
 [bronze data model](docs/diagrams/bronze-data-model.mermaid).
+
+### Key decisions
+
+| Decision | Why |
+|---|---|
+| The day is the unit of work, from ingestion to silver | Reruns are idempotent and a late day never overwrites later ones. A query over the whole history does not fit in memory |
+| The current version of a day comes from `ingestion_runs`, not from the newest folder | A half published day is never read |
+| Cleaning belongs to silver | Gold only holds the rules of the index |
+| SCD2 versions are derived from the daily files, not from dbt snapshots | The dimensions can be rebuilt at any time, and `valid_from` is the day of the data |
+| Package sizes of the basket are fixed in a seed and changes are confirmed by hand | The size most retailers publish also moves when a chain stops publishing |
+| Every basket item weighs the same in the index | Items sold in more stores do not decide the result. These are not the CPI weights |
 
 ## Tech stack
 
@@ -77,12 +225,13 @@ Detailed diagrams of phase 1: [ingestion flow](docs/diagrams/bronze-ingestion-fl
 | Language | Python 3.11+, SQL |
 | Ingestion | httpx (streaming download, retries), CKAN API |
 | Storage and processing | DuckDB, Parquet partitioned by `date` and `version`, SQLite for pipeline metadata |
-| Transformation and quality | dbt (dbt-duckdb): microbatch models, data tests |
+| Transformation and quality | dbt (dbt-duckdb): microbatch models, model contracts, data and unit tests |
 | Tooling | uv, pytest, ruff, GitHub Actions |
 
 ## Getting started
 
-Requires Python 3.11+, [uv](https://docs.astral.sh/uv/) and about 130 MB of disk per ingested day.
+Requires Python 3.11+, [uv](https://docs.astral.sh/uv/) and about 400 MB of disk per day of data (140 MB of
+bronze, the rest mostly silver).
 
 ```bash
 git clone https://github.com/JulianOliveraBalls/gondola-lakehouse.git
@@ -92,7 +241,7 @@ uv sync
 # 1. Ingest every day the portal publishes (run it daily, after ~16:20 ART)
 uv run python -m gondola.ingest --all-available
 
-# 2. Build silver and run the data tests (from transform/)
+# 2. Build silver and gold and run the tests (from transform/)
 cd transform
 uv run dbt build
 ```
@@ -113,6 +262,9 @@ Exit code `0` if no day failed, `1` if any failed, `2` if the portal could not b
 ```bash
 uv run dbt build                                    # every model and test
 uv run dbt build -s +fct_daily_prices               # silver prices and their upstream
+uv run dbt build -s int_basket_monthly_prices+      # only the price index
+# Try the index before January 2027 has enough days
+uv run dbt build -s int_basket_monthly_prices+ --vars '{index_base_month: "2026-12-01", index_min_price_days: 5}'
 # Rebuild the prices of one day (fct_daily_prices is a view over this table)
 uv run dbt run -s int_sepa__prices_classified --event-time-start 2026-12-18 --event-time-end 2026-12-19
 ```
@@ -123,12 +275,14 @@ dbt reads `../data` by default; set `GONDOLA_DATA_DIR` to use another lakehouse 
 ## Project structure
 
 ```
-src/gondola/ingest/    # Phase 1: CKAN discovery, download, convert, storage, metadata, pipeline, CLI
-tests/                 # pytest for the ingestion, no network access
-transform/             # Phase 2: dbt project
+src/gondola/ingest/    # CKAN discovery, download, convert, storage, metadata, pipeline, CLI
+tests/                 # pytest for the ingestion, and the synthetic lake used in CI
+.github/workflows/     # CI
+transform/             # dbt project
 ├── models/staging/    # Typed views over bronze and ingestion_runs
-├── models/intermediate/  # Daily microbatches: deduplication, rejection reasons, presentations
+├── models/intermediate/  # Microbatches: price validation and package sizes by day, basket prices by month
 ├── models/silver/     # fct_daily_prices, dim_products, dim_stores, dim_retailers
+├── models/gold/       # fct_price_index, fct_price_index_vs_cpi
 ├── models/audit/      # Rejected rows and checks on the source
 ├── macros/            # Shared SQL: SCD2 versions, unit keys, distances
 ├── seeds/             # Units, regions, index basket, INDEC and DEIE CPI
@@ -156,9 +310,12 @@ layer from them.
 ## Roadmap
 
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
-- [ ] **Phase 2 · Silver and gold:** dbt on DuckDB. Done: silver (price fact with daily microbatches,
-  dimensions with SCD2, rejected rows and source checks), the index basket, the official CPI seeds and gold (monthly
-  price index vs the CPI) and CI with GitHub Actions. Next: dashboard. Later, the same project on Snowflake.
+- [ ] **Phase 2 · Silver and gold:** dbt on DuckDB.
+  - [x] Silver: price fact, SCD2 dimensions, rejected rows and source checks
+  - [x] Gold: monthly price index vs the official CPI
+  - [x] CI with GitHub Actions
+  - [ ] Public dashboard with Streamlit
+  - [ ] The same dbt project on Snowflake
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
 
