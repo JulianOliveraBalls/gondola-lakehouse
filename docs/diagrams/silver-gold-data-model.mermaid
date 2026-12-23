@@ -3,8 +3,10 @@ erDiagram
     dim_stores ||--o{ fct_daily_prices : "publishes"
     dim_products ||--o{ fct_daily_prices : "is priced in"
     basket_products }o--|| dim_products : "selects"
-    basket_products ||--o{ int_basket_monthly_prices : "defines"
-    fct_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    basket_products ||--o{ int_basket_daily_prices : "defines"
+    fct_daily_prices ||--o| int_basket_daily_prices : "is divided by size in"
+    int_basket_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    int_basket_daily_prices }o--o{ fct_daily_price_index : "feeds"
     int_basket_monthly_prices }o--o{ fct_price_index : "feeds"
     fct_price_index ||--o| fct_price_index_vs_cpi : "compared in"
 
@@ -56,6 +58,14 @@ erDiagram
         decimal package_quantity
         string package_unit
     }
+    int_basket_daily_prices {
+        date price_date PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        double unit_price "ARS per g, ml or unit"
+    }
     int_basket_monthly_prices {
         date price_month PK
         string retailer_id PK
@@ -72,6 +82,19 @@ erDiagram
         date price_month PK
         date base_month
         decimal index_value "base month = 100"
+        int items
+        int products
+        int series
+        int stores
+        int retailers
+    }
+    fct_daily_price_index {
+        string geography_type PK
+        string geography PK
+        string category_code PK
+        date price_date PK
+        date base_date
+        decimal index_value "base day = 100"
         int items
         int products
         int series

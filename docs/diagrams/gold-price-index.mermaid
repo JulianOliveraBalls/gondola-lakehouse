@@ -1,6 +1,7 @@
 flowchart TD
     prices[("fct_daily_prices")] --> filter["Keep the 145 basket products"]
     filter --> unit["Unit price = list price / package size"]
+    unit --> daily["Daily index, base 2026-12-15<br/>same formula, day / base day"]
     unit --> monthly["Monthly average<br/>by product and store"]
     monthly --> days{"10+ days with a price<br/>in the month and in<br/>the base month?"}
     days -- "no" --> out["Left out of that month"]

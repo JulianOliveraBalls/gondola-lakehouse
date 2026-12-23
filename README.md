@@ -8,9 +8,9 @@ The source is **SEPA** (Precios Claros): every large retailer in Argentina must 
 in every branch, every day. That is about 14 million rows per day, and the portal only keeps the last 7 days online,
 so history exists only if the pipeline ingests every day.
 
-> **Status:** ingestion, silver and gold run on real data, with CI on every pull request. The index starts in January
-> 2027, the first complete month, so its first monthly change comparable with the CPI is February's. Next: a public
-> Streamlit dashboard. See the [roadmap](#roadmap).
+> **Status:** ingestion, silver and gold run on real data, with CI on every pull request. A daily index of
+> the basket runs since 2026-12-15. The monthly one starts in January 2027, the first complete month, so its first
+> change comparable with the CPI is February's. Next: a public Streamlit dashboard. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -56,7 +56,7 @@ flowchart LR
 | **Bronze** | The SEPA files as published, one folder per day and version |
 | **Silver** | One valid price per product, store and day, plus the product, store and retailer dimensions |
 | **Audit** | What was kept out of silver and why, and checks on what the retailers publish |
-| **Gold** | The monthly shelf price index by region and category, next to the official CPI |
+| **Gold** | The shelf price index by region and category: monthly, next to the official CPI, and daily |
 
 ### From a published price to silver
 
@@ -86,6 +86,7 @@ flowchart TD
 flowchart TD
     prices[("fct_daily_prices")] --> filter["Keep the 145 basket products"]
     filter --> unit["Unit price = list price / package size"]
+    unit --> daily["Daily index, base 2026-12-15<br/>same formula, day / base day"]
     unit --> monthly["Monthly average<br/>by product and store"]
     monthly --> days{"10+ days with a price<br/>in the month and in<br/>the base month?"}
     days -- "no" --> out["Left out of that month"]
@@ -103,6 +104,8 @@ flowchart TD
   classes not directly comparable with the CPI.
 - **Unit price:** a smaller package at the same price shows as inflation (shrinkflation). It is computed from the list
   price, because some retailers publish the list price again as the reference price.
+- **Daily index:** the same formula on daily prices, to see how prices move before a month is complete. It is not
+  compared with the CPI, which averages a whole month.
 - **Geography:** six INDEC regions against the INDEC CPI, and Mendoza against the CPI of its statistics office (DEIE).
 
 ### Data model
@@ -113,8 +116,10 @@ erDiagram
     dim_stores ||--o{ fct_daily_prices : "publishes"
     dim_products ||--o{ fct_daily_prices : "is priced in"
     basket_products }o--|| dim_products : "selects"
-    basket_products ||--o{ int_basket_monthly_prices : "defines"
-    fct_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    basket_products ||--o{ int_basket_daily_prices : "defines"
+    fct_daily_prices ||--o| int_basket_daily_prices : "is divided by size in"
+    int_basket_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    int_basket_daily_prices }o--o{ fct_daily_price_index : "feeds"
     int_basket_monthly_prices }o--o{ fct_price_index : "feeds"
     fct_price_index ||--o| fct_price_index_vs_cpi : "compared in"
 
@@ -166,6 +171,14 @@ erDiagram
         decimal package_quantity
         string package_unit
     }
+    int_basket_daily_prices {
+        date price_date PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        double unit_price "ARS per g, ml or unit"
+    }
     int_basket_monthly_prices {
         date price_month PK
         string retailer_id PK
@@ -182,6 +195,19 @@ erDiagram
         date price_month PK
         date base_month
         decimal index_value "base month = 100"
+        int items
+        int products
+        int series
+        int stores
+        int retailers
+    }
+    fct_daily_price_index {
+        string geography_type PK
+        string geography PK
+        string category_code PK
+        date price_date PK
+        date base_date
+        decimal index_value "base day = 100"
         int items
         int products
         int series
@@ -262,7 +288,7 @@ Exit code `0` if no day failed, `1` if any failed, `2` if the portal could not b
 ```bash
 uv run dbt build                                    # every model and test
 uv run dbt build -s +fct_daily_prices               # silver prices and their upstream
-uv run dbt build -s int_basket_monthly_prices+      # only the price index
+uv run dbt build -s int_basket_daily_prices+        # only the price indices
 # Try the index before January 2027 has enough days
 uv run dbt build -s int_basket_monthly_prices+ --vars '{index_base_month: "2026-12-01", index_min_price_days: 5}'
 # Rebuild the prices of one day (fct_daily_prices is a view over this table)
@@ -280,11 +306,11 @@ tests/                 # pytest for the ingestion, and the synthetic lake used i
 .github/workflows/     # CI
 transform/             # dbt project
 ├── models/staging/    # Typed views over bronze and ingestion_runs
-├── models/intermediate/  # Microbatches: price validation and package sizes by day, basket prices by month
+├── models/intermediate/  # Microbatches: price validation and package sizes by day, basket prices by day and month
 ├── models/silver/     # fct_daily_prices, dim_products, dim_stores, dim_retailers
-├── models/gold/       # fct_price_index, fct_price_index_vs_cpi
+├── models/gold/       # fct_price_index, fct_price_index_vs_cpi, fct_daily_price_index
 ├── models/audit/      # Rejected rows and checks on the source
-├── macros/            # Shared SQL: SCD2 versions, unit keys, distances
+├── macros/            # Shared SQL: price index, SCD2 versions, unit keys, distances
 ├── seeds/             # Units, regions, index basket, INDEC and DEIE CPI
 └── tests/             # Generic and singular data tests
 docs/diagrams/         # Mermaid sources
@@ -312,7 +338,7 @@ layer from them.
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
 - [ ] **Phase 2 · Silver and gold:** dbt on DuckDB.
   - [x] Silver: price fact, SCD2 dimensions, rejected rows and source checks
-  - [x] Gold: monthly price index vs the official CPI
+  - [x] Gold: monthly price index vs the official CPI, and a daily index
   - [x] CI with GitHub Actions
   - [ ] Public dashboard with Streamlit
   - [ ] The same dbt project on Snowflake
