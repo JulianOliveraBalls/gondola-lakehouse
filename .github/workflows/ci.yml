@@ -61,3 +61,6 @@ jobs:
           rows = [db.sql(f'select count(*) from gold.{t}').fetchall()[0][0]
           for t in ('fct_price_index_vs_cpi', 'fct_daily_price_index')];
           print(rows, 'rows'); sys.exit(0 in rows)"
+
+      - name: Dashboard export
+        run: uv run python -m gondola.publish --data-dir "$GONDOLA_DATA_DIR" --export-only
