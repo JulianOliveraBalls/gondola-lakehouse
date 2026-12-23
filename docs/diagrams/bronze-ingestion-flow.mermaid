@@ -14,7 +14,7 @@ flowchart LR
         p["productos/date=.../version=.../productos.parquet"]
     end
     meta[("data/metadata/ingestion.db<br/>ingestion_runs<br/>PK (run_id, data_date)<br/>status: running, success, failed,<br/>not_published, skipped")]
-    silver["silver (phase 2)<br/>reads the version of the latest<br/>success row, not the newest folder<br/>ADR 0001 §3"]
+    silver["silver<br/>reads the version of the latest<br/>success row, not the newest folder<br/>ADR 0001 §3"]
     portal --> dl
     st --> c & s & p
     st -. "one row per run and day" .-> meta

@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph local["Local machine, every day"]
+        ingest["gondola.ingest"] --> build["dbt build"] --> export["gondola.publish<br/>exports small Parquet files"]
+    end
+    export --> empty{"Required table<br/>empty?"}
+    empty -- "yes" --> stop["Stop<br/>keep the published data"]
+    empty -- "no" --> release[("GitHub release<br/>dashboard-data")]
+
+    pr["Pull request"] --> ci["GitHub Actions<br/>lint, tests, dbt build"]
+    ci -- "green" --> main["main"]
+    main -- "redeploy" --> app["Streamlit Community Cloud<br/>dashboard/app.py"]
+    release -- "cached for 1 hour" --> app
