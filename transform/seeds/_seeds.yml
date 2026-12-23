@@ -134,3 +134,53 @@ seeds:
         description: Index level, 2010 = 100.
         data_tests:
           - not_null
+
+  - name: basket_products
+    description: >
+      Products of the shelf price index (ADR 0002 §5): packaged foods and drinks of the
+      INDEC basic food basket, with the class each one belongs to. Proposed once from the
+      EANs with most stores on 2026-12-22, all of them sold in the six INDEC regions, and
+      reviewed by hand. Fresh bread, meat, fruit and vegetables are left out: retailers
+      publish them without an EAN or with in-store codes (prefix 2) that only mean
+      something within one chain.
+    config:
+      column_types:
+        ean: varchar
+        basket_item: varchar
+        coicop_code: varchar
+        product_name: varchar
+    columns:
+      - name: ean
+        description: Product EAN, the key of dim_products.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: ean
+      - name: basket_item
+        description: Item of the basic food basket (rice, milk, sunflower_oil).
+        data_tests:
+          - not_null
+      - name: coicop_code
+        description: >
+          Class (or group for alcoholic drinks) in indec_cpi. 01.1.9 (salt, mayonnaise,
+          vinegar, stock cubes) is not published by region, so it only counts in 01.1.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "01.1.1"
+                  - "01.1.2"
+                  - "01.1.4"
+                  - "01.1.5"
+                  - "01.1.7"
+                  - "01.1.8"
+                  - "01.1.9"
+                  - "01.2.1"
+                  - "01.2.2"
+                  - "02.1"
+      - name: product_name
+        description: Readable name in Spanish, for review and the dashboard.

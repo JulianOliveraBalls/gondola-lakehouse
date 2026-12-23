@@ -1,0 +1,146 @@
+ean,basket_item,coicop_code,product_name
+7793890258769,packaged_bread,01.1.1,Pan blanco Lactal 315 g
+7793890258776,packaged_bread,01.1.1,Pan salvado Lactal 350 g
+7793890262476,packaged_bread,01.1.1,Pan blanco Lactal 550 g
+7793890261486,packaged_bread,01.1.1,Pan integral Fargo 400 g
+7790040144095,crackers,01.1.1,Galletitas de agua Traviata x5 540 g
+7790040144088,crackers,01.1.1,Galletitas crackers sandwich Traviata 324 g
+7790040719804,crackers,01.1.1,Galletitas crackers Rex 125 g
+7792180006448,crackers,01.1.1,Galletitas crackers Paseo 300 g
+7790045001379,crackers,01.1.1,Galletitas sandwich Granix 600 g
+7790040143234,sweet_biscuits,01.1.1,Galletitas Chocolinas 250 g
+7790040143364,sweet_biscuits,01.1.1,Galletitas surtidas Diversión 400 g
+7622300829728,sweet_biscuits,01.1.1,Galletitas rellenas Melba 120 g
+7622300742645,sweet_biscuits,01.1.1,Galletitas rellenas Duquesa 115 g
+7622201735906,sweet_biscuits,01.1.1,Galletitas con chips Pepitos 119 g
+7791120031557,rice,01.1.1,Arroz largo fino Molinos Ala 1 kg
+7790070431486,rice,01.1.1,Arroz largo fino Lucchetti 1 kg
+7790070433145,rice,01.1.1,Arroz largo fino Gallo 500 g
+7790070431417,rice,01.1.1,Arroz parboil Gallo 1 kg
+7790070431431,rice,01.1.1,Arroz doble carolina Gallo 500 g
+7790070562258,wheat_flour,01.1.1,Harina 000 Favorita 1 kg
+7792180139320,wheat_flour,01.1.1,Harina 000 Cañuelas 1 kg
+7792590000159,wheat_flour,01.1.1,Harina 000 Caserita 1 kg
+7792180004871,wheat_flour,01.1.1,Harina 0000 Pureza 1 kg
+7790070562265,wheat_flour,01.1.1,Harina 0000 Favorita 1 kg
+7790580138738,corn_flour,01.1.1,Polenta Presto Pronta 490 g
+7790580138721,corn_flour,01.1.1,Polenta Presto Pronta 730 g
+7791476022001,corn_flour,01.1.1,Polenta instantánea Egran 500 g
+7790070336385,pasta,01.1.1,Fideos spaghetti Lucchetti 500 g
+7790070336149,pasta,01.1.1,Fideos mostachol Lucchetti 500 g
+7790070320285,pasta,01.1.1,Fideos spaghetti Favorita 500 g
+7790070336293,pasta,01.1.1,Fideos tirabuzón Matarazzo 500 g
+7790070336316,pasta,01.1.1,Fideos tallarín Matarazzo 500 g
+7790670052388,sausages,01.1.2,Salchichas clásicas Paty x6 230 g
+7790079010828,sausages,01.1.2,Salchichas Paladini x6 225 g
+7790670052401,sausages,01.1.2,Salchichas Vienissima x6 230 g
+7790360983947,sausages,01.1.2,Salchichas Viena Swift x6 225 g
+7790079001031,cold_cuts,01.1.2,Mortadela Bochita Paladini 300 g
+7790625000303,cold_cuts,01.1.2,Salame Milán feteado Lario 150 g
+7790079022593,cold_cuts,01.1.2,Jamón cocido feteado Paladini 200 g
+7790625001171,cold_cuts,01.1.2,Jamón cocido feteado Lario 150 g
+7790360720115,canned_meat,01.1.2,Picadillo de carne Swift 90 g
+7790360720382,canned_meat,01.1.2,Paté de foie Swift 90 g
+7790742363008,milk,01.1.4,Leche larga vida 3 % La Serenísima 1 l
+7790742363107,milk,01.1.4,Leche larga vida 1 % La Serenísima 1 l
+7790742335609,milk,01.1.4,Leche descremada botella La Serenísima 1 l
+7790742335500,milk,01.1.4,Leche entera botella La Serenísima 1 l
+7790742192301,milk,01.1.4,Leche entera sachet Casanto 1 l
+7790742436207,powdered_milk,01.1.4,Leche en polvo La Serenísima 200 g
+8445290702234,powdered_milk,01.1.4,Leche en polvo entera La Lechera 800 g
+7790742436405,powdered_milk,01.1.4,Leche en polvo descremada La Serenísima 400 g
+7790742222909,cheese,01.1.4,Queso rallado La Serenísima 35 g
+7791337061361,cheese,01.1.4,Queso crema entero Casancrem 290 g
+7791337061422,cheese,01.1.4,Queso crema entero LSC 290 g
+7790742373205,cheese,01.1.4,Queso untable clásico Finlandia 290 g
+7791337007246,yogurt,01.1.4,Yogur firme vainilla Ser 190 g
+7791337007864,yogurt,01.1.4,Yogur firme frutilla Ser 190 g
+7793913013535,yogurt,01.1.4,Yogur cremoso entero vainilla Tregar 125 g
+7794820902721,yogurt,01.1.4,Yogur natural Milkaut 180 g
+7791337008694,yogurt,01.1.4,Yogur bebible frutilla Danonino 185 g
+7798051590078,eggs,01.1.4,Huevos color Ous x6
+7798051590245,eggs,01.1.4,Huevos color extra grandes Ous x12
+7793940054006,butter,01.1.5,Manteca La Serenísima 200 g
+7793940052002,butter,01.1.5,Manteca La Serenísima 100 g
+7798060850026,butter,01.1.5,Manteca Tonadita 200 g
+7790398100088,butter,01.1.5,Manteca La Paulina 200 g
+7790070012050,sunflower_oil,01.1.5,Aceite de girasol Cocinero 900 ml
+7790060023684,sunflower_oil,01.1.5,"Aceite de girasol Cocinero 1,5 l"
+7790272001005,sunflower_oil,01.1.5,Aceite de girasol Natura 900 ml
+7790272001029,sunflower_oil,01.1.5,"Aceite de girasol Natura 1,5 l"
+7792180001665,sunflower_oil,01.1.5,"Aceite de girasol Cañuelas 1,5 l"
+7790580132392,legumes,01.1.7,Arvejas secas remojadas Arcor 300 g
+7793360132384,legumes,01.1.7,Arvejas secas La Campagnola 300 g
+7792350067019,legumes,01.1.7,Arvejas secas remojadas Inalpa 300 g
+7790580132453,legumes,01.1.7,Lentejas secas remojadas Arcor 300 g
+7793360132469,legumes,01.1.7,Garbanzos remojados La Campagnola 300 g
+7790580138868,canned_tomato,01.1.7,Puré de tomate La Campagnola 530 g
+7790580146115,canned_tomato,01.1.7,Puré de tomate Arcor 520 g
+7793360000157,canned_tomato,01.1.7,Puré de tomate Salsati 520 g
+7790580567903,canned_tomato,01.1.7,Tomate perita Arcor 400 g
+7793360105944,canned_tomato,01.1.7,Tomate cubeteado La Campagnola 400 g
+7792540250450,sugar,01.1.8,Azúcar superior Ledesma 1 kg
+7798174970016,sugar,01.1.8,Azúcar común tipo A Azucel 1 kg
+7790580132163,jam,01.1.8,Mermelada de durazno Arcor 454 g
+7790580132170,jam,01.1.8,Mermelada de damasco Arcor 454 g
+7793360131516,jam,01.1.8,Mermelada de durazno BC La Campagnola 390 g
+7793360131400,jam,01.1.8,Mermelada de durazno La Campagnola 454 g
+7790742625304,dulce_de_leche,01.1.8,Dulce de leche clásico La Serenísima 400 g
+7790742625205,dulce_de_leche,01.1.8,Dulce de leche colonial La Serenísima 400 g
+7790787153664,dulce_de_leche,01.1.8,Dulce de leche clásico Ilolay 400 g
+7790244001453,dulce_de_leche,01.1.8,Dulce de leche tradición San Ignacio 400 g
+7791451071000,fruit_paste,01.1.8,Dulce de batata Esnaola 500 g
+7791451080040,fruit_paste,01.1.8,Dulce de membrillo Esnaola 500 g
+7793046001416,fruit_paste,01.1.8,Dulce de batata Dulcor 500 g
+7793046004141,fruit_paste,01.1.8,Dulce de membrillo Dulcor 500 g
+7790072002080,salt,01.1.9,Sal fina estuche Celusal 500 g
+7790072001014,salt,01.1.9,Sal fina paquete Celusal 500 g
+7792900000138,salt,01.1.9,Sal fina estuche Dos Anclas 500 g
+7794000006072,mayonnaise,01.1.9,Mayonesa clásica Hellmann's 475 g
+7794000006065,mayonnaise,01.1.9,Mayonesa clásica Hellmann's 237 g
+7791620187723,mayonnaise,01.1.9,Mayonesa D Fiesta 237 g
+7790130000034,vinegar,01.1.9,Vinagre de alcohol Menoyo 500 ml
+7790130000058,vinegar,01.1.9,Vinagre de alcohol Menoyo 1 l
+7790139101138,vinegar,01.1.9,Vinagre de alcohol Favinco 1 l
+7794000008540,stock_cubes,01.1.9,Caldo de gallina Knorr 114 g
+7794000008557,stock_cubes,01.1.9,Caldo de verdura Knorr 114 g
+7891000345481,stock_cubes,01.1.9,Caldo de gallina Maggi x12 114 g
+7790387013610,yerba_mate,01.2.1,Yerba mate Taragüi 1 kg
+7793704000911,yerba_mate,01.2.1,Yerba mate Playadito 500 g
+7792710000175,yerba_mate,01.2.1,Yerba mate tradicional Amanda 1 kg
+7790070507273,yerba_mate,01.2.1,Yerba mate Nobleza Gaucha 500 g
+7790387015317,yerba_mate,01.2.1,Yerba mate Mañanita 1 kg
+7790150211939,tea,01.2.1,Té La Virginia x50 saquitos
+7790150211908,tea,01.2.1,Té La Virginia x25 saquitos
+7790387800142,tea,01.2.1,Té Taragüi en saquitos 100 g
+7790480008254,tea,01.2.1,Té clásico Green Hills 50 g
+7790387800067,mate_cocido,01.2.1,Mate cocido Taragüi 150 g
+7793704000744,mate_cocido,01.2.1,Mate cocido Playadito x25 75 g
+7790070508812,mate_cocido,01.2.1,Mate cocido Nobleza Gaucha x50
+7790150006320,coffee,01.2.1,Café molido clásico La Virginia 250 g
+7790550000157,coffee,01.2.1,Café molido Cabrales 250 g
+7790170902008,coffee,01.2.1,Café clásico La Morenita 500 g
+8445292738200,coffee,01.2.1,Café instantáneo Dolca suave 160 g
+7790895001017,soft_drinks,01.2.2,"Gaseosa Fanta naranja 2,25 l"
+7790895001000,soft_drinks,01.2.2,"Gaseosa Sprite 2,25 l"
+7791813888468,soft_drinks,01.2.2,Gaseosa Pepsi 2 l
+7790895000430,soft_drinks,01.2.2,"Gaseosa Coca-Cola 1,5 l"
+7790895000218,soft_drinks,01.2.2,Gaseosa Coca-Cola retornable 2 l
+7792931000039,mineral_water,01.2.2,Agua mineral sin gas Glaciar 2 l
+7798062547559,mineral_water,01.2.2,"Agua mineral sin gas Villa del Sur 2,25 l"
+7792799000097,mineral_water,01.2.2,Agua mineral sin gas Eco de los Andes 2 l
+7799155000197,mineral_water,01.2.2,Agua mineral sin gas Villavicencio 2 l
+7622201705961,powdered_juice,01.2.2,Jugo en polvo naranja Tang 15 g
+7622201705992,powdered_juice,01.2.2,Jugo en polvo manzana Tang 15 g
+7622201703110,powdered_juice,01.2.2,Jugo en polvo naranja Clight 8 g
+7790895647017,juice,01.2.2,Jugo de manzana Cepita 1 l
+7790895647123,juice,01.2.2,Jugo multifruta Cepita 1 l
+7790154008283,juice,01.2.2,Jugo de naranja Del Valle 1 l
+7798074864675,wine,02.1,Vino Malbec Portillo 750 ml
+7790070760579,wine,02.1,Vino Malbec Benjamín 750 ml
+7790189021028,wine,02.1,Vino Malbec Elementos 750 ml
+7791843008935,wine,02.1,Vino Cabernet Nampe 750 ml
+7792798007387,beer,02.1,Cerveza Quilmes Cristal 1 l
+7793147001025,beer,02.1,Cerveza Schneider retornable 1 l
+7793147118860,beer,02.1,Cerveza Schneider lata 473 ml
+7792798007493,beer,02.1,Cerveza Brahma retornable 1 l
