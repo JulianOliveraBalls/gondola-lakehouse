@@ -50,12 +50,14 @@ jobs:
           uv run dbt build
           --event-time-start "$(date -u -d yesterday +%F)"
           --event-time-end "$(date -u -d tomorrow +%F)"
-          --vars "{index_base_month: '$(date -u -d yesterday +%Y-%m-01)', index_min_price_days: 1}"
+          --vars "{index_base_month: '$(date -u -d yesterday +%Y-%m-01)', index_min_price_days: 1,
+          index_base_date: '$(date -u -d yesterday +%F)'}"
 
-      # Data tests also pass on an empty table, so check that prices reached the last model.
+      # Data tests also pass on an empty table, so check that prices reached the last models.
       - name: Gold is not empty
         run: >
           uv run python -c "import duckdb, sys;
-          rows = duckdb.connect('$GONDOLA_DATA_DIR/gondola.duckdb')
-          .sql('select count(*) from gold.fct_price_index_vs_cpi').fetchall()[0][0];
-          print(rows, 'rows'); sys.exit(rows == 0)"
+          db = duckdb.connect('$GONDOLA_DATA_DIR/gondola.duckdb');
+          rows = [db.sql(f'select count(*) from gold.{t}').fetchall()[0][0]
+          for t in ('fct_price_index_vs_cpi', 'fct_daily_price_index')];
+          print(rows, 'rows'); sys.exit(0 in rows)"

@@ -82,6 +82,81 @@ models:
         description: Retailers with at least one series. Few of them make a fragile index.
         data_type: integer
 
+  - name: fct_daily_price_index
+    description: >
+      Daily shelf price index (Jevons) by geography and category, base day (var
+      index_base_date) = 100. Same basket, formula and coverage columns as fct_price_index.
+      A provisional view of the current month: never compare it with the CPI.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          name: fct_daily_price_index_unique_key
+          arguments:
+            columns: [geography_type, geography, category_code, price_date]
+    columns:
+      - name: geography_type
+        description: region (INDEC region) or province.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [region, province]
+      - name: geography
+        description: >
+          INDEC region or Mendoza. Mendoza stores also count in Cuyo, so never add them up.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: category_code
+        description: >
+          COICOP class (01.1.1), group (01.1, 02.1) or division (01), or total for the whole
+          basket, drinks with alcohol included.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: price_date
+        description: Day of the prices. A day the portal never published has no row.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: base_date
+        description: Day where the index is 100.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: index_value
+        description: Index level, base day = 100.
+        data_type: decimal(18, 4)
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 50
+                max_value: 1000
+      - name: items
+        description: Basket items with at least one series.
+        data_type: integer
+      - name: products
+        description: Products (EAN) with at least one series.
+        data_type: integer
+      - name: series
+        description: Product and store pairs compared with the base day.
+        data_type: integer
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 10000000
+      - name: stores
+        description: Stores with at least one series.
+        data_type: integer
+      - name: retailers
+        description: Retailers with at least one series. Few of them make a fragile index.
+        data_type: integer
+
   - name: fct_price_index_vs_cpi
     description: >
       The shelf price index next to the official CPI of the same geography and category,
@@ -241,3 +316,43 @@ unit_tests:
         - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-02-01, cpi_source: INDEC, shelf_index: 110, cpi_index: 105, shelf_monthly_change_pct: 10, cpi_monthly_change_pct: 5, index_gap_points: 5}
         - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-03-01, cpi_source: INDEC, shelf_index: 121, cpi_index: null, shelf_monthly_change_pct: 10, cpi_monthly_change_pct: null, index_gap_points: null}
         - {geography: Mendoza, category_code: total, price_month: 2027-02-01, cpi_source: DEIE, shelf_index: 104, cpi_index: 102, shelf_monthly_change_pct: null, cpi_monthly_change_pct: null, index_gap_points: 2}
+
+  - name: daily_price_index_matches_hand_calculation
+    description: >
+      Same rice and beer as the monthly test. A product missing on a day leaves only that
+      day, and one missing on the base day never enters.
+    model: fct_daily_price_index
+    overrides:
+      vars:
+        index_base_date: "2026-12-15"
+    given:
+      - input: ref('basket_products')
+        rows:
+          - {ean: "1", basket_item: rice, coicop_code: "01.1.1"}
+          - {ean: "2", basket_item: rice, coicop_code: "01.1.1"}
+          - {ean: "3", basket_item: beer, coicop_code: "02.1"}
+      - input: ref('dim_stores')
+        rows:
+          - {retailer_id: 1, banner_id: 1, store_id: 1, valid_from: 2026-12-15, valid_to: null, province_code: AR-J, indec_region: Cuyo}
+      - input: ref('int_basket_daily_prices')
+        rows:
+          - {price_date: 2026-12-15, retailer_id: 1, banner_id: 1, store_id: 1, ean: "1", unit_price: 2}
+          - {price_date: 2026-12-15, retailer_id: 1, banner_id: 1, store_id: 1, ean: "3", unit_price: 1000}
+          - {price_date: 2026-12-16, retailer_id: 1, banner_id: 1, store_id: 1, ean: "1", unit_price: 2.42}
+          - {price_date: 2026-12-16, retailer_id: 1, banner_id: 1, store_id: 1, ean: "2", unit_price: 9}
+          - {price_date: 2026-12-16, retailer_id: 1, banner_id: 1, store_id: 1, ean: "3", unit_price: 1000}
+          - {price_date: 2026-12-17, retailer_id: 1, banner_id: 1, store_id: 1, ean: "3", unit_price: 1100}
+    expect:
+      rows:
+        - {geography: Cuyo, category_code: "01.1.1", price_date: 2026-12-15, index_value: 100, series: 1}
+        - {geography: Cuyo, category_code: "01.1", price_date: 2026-12-15, index_value: 100, series: 1}
+        - {geography: Cuyo, category_code: "01", price_date: 2026-12-15, index_value: 100, series: 1}
+        - {geography: Cuyo, category_code: "02.1", price_date: 2026-12-15, index_value: 100, series: 1}
+        - {geography: Cuyo, category_code: total, price_date: 2026-12-15, index_value: 100, series: 2}
+        - {geography: Cuyo, category_code: "01.1.1", price_date: 2026-12-16, index_value: 121, series: 1}
+        - {geography: Cuyo, category_code: "01.1", price_date: 2026-12-16, index_value: 121, series: 1}
+        - {geography: Cuyo, category_code: "01", price_date: 2026-12-16, index_value: 121, series: 1}
+        - {geography: Cuyo, category_code: "02.1", price_date: 2026-12-16, index_value: 100, series: 1}
+        - {geography: Cuyo, category_code: total, price_date: 2026-12-16, index_value: 110, series: 2}
+        - {geography: Cuyo, category_code: "02.1", price_date: 2026-12-17, index_value: 110, series: 1}
+        - {geography: Cuyo, category_code: total, price_date: 2026-12-17, index_value: 110, series: 1}
