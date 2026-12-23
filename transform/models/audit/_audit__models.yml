@@ -78,3 +78,37 @@ models:
         description: Share of the retailer's prices of the day with this result, 0 to 1.
       - name: example_ean
         description: One EAN with this result, to look it up in bronze.
+
+  - name: daily_retailer_prices
+    description: >
+      Prices each retailer published per day, split into valid ones and each rejection
+      reason. The dashboard reads it, so it has a contract like gold.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          name: daily_retailer_prices_unique_key
+          arguments:
+            columns: [price_date, retailer_id, price_status]
+    columns:
+      - name: price_date
+        data_type: date
+        data_tests:
+          - not_null
+      - name: retailer_id
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: price_status
+        description: valid, or the rejection_reason of int_sepa__prices_classified.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: price_rows
+        data_type: bigint
+      - name: products
+        description: Different EAN.
+        data_type: bigint
+      - name: stores
+        data_type: bigint
