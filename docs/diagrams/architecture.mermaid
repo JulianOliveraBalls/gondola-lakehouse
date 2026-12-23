@@ -1,0 +1,32 @@
+flowchart LR
+    portal["SEPA portal (CKAN)<br/>one zip per day, kept 7 days"]
+    cpi["Official CPI<br/>INDEC by region · DEIE Mendoza"]
+
+    subgraph ingest["Ingestion · Python"]
+        bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
+        meta[("ingestion_runs<br/>SQLite")]
+    end
+
+    subgraph dbt["Transformation · dbt on DuckDB"]
+        staging["Staging<br/>typed views"]
+        intermediate["Intermediate<br/>one batch per day"]
+        seeds["Seeds<br/>basket, units, regions, CPI"]
+        silver[("Silver<br/>price fact + dimensions")]
+        audit[("Audit<br/>rejected rows, source checks")]
+        gold[("Gold<br/>price index vs CPI")]
+    end
+
+    dashboard["Dashboard<br/>Streamlit (planned)"]
+
+    portal --> bronze
+    portal -.-> meta
+    cpi --> seeds
+    bronze --> staging
+    meta -- "current version of each day" --> staging
+    staging --> intermediate
+    seeds --> intermediate
+    seeds --> gold
+    intermediate --> silver
+    intermediate --> audit
+    silver --> gold
+    gold -.-> dashboard

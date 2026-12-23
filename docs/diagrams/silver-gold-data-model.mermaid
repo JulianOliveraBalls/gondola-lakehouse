@@ -1,0 +1,92 @@
+erDiagram
+    dim_retailers ||--o{ dim_stores : "runs"
+    dim_stores ||--o{ fct_daily_prices : "publishes"
+    dim_products ||--o{ fct_daily_prices : "is priced in"
+    basket_products }o--|| dim_products : "selects"
+    basket_products ||--o{ int_basket_monthly_prices : "defines"
+    fct_daily_prices }o--|| int_basket_monthly_prices : "averages into"
+    int_basket_monthly_prices }o--o{ fct_price_index : "feeds"
+    fct_price_index ||--o| fct_price_index_vs_cpi : "compared in"
+
+    fct_daily_prices {
+        date price_date PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        decimal list_price "shelf price, ARS"
+        decimal reference_price "as published"
+        decimal promo1_unit_price
+        decimal promo2_unit_price
+        string bronze_version
+    }
+    dim_retailers {
+        string retailer_id PK
+        string banner_id PK
+        string banner_name "Vea, Jumbo, Disco"
+        date first_seen_date
+        date last_seen_date
+    }
+    dim_stores {
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        date valid_from PK "SCD2"
+        date valid_to
+        bool is_current
+        string province_code
+        string indec_region
+        string locality
+        string store_type
+    }
+    dim_products {
+        string ean PK
+        date valid_from PK "SCD2"
+        date valid_to
+        bool is_current
+        decimal package_quantity
+        string package_unit "g, ml, m, m2, unit"
+        string product_description
+        string brand
+    }
+    basket_products {
+        string ean PK
+        string basket_item "rice, milk"
+        string coicop_code "class in the CPI"
+        decimal package_quantity
+        string package_unit
+    }
+    int_basket_monthly_prices {
+        date price_month PK
+        string retailer_id PK
+        string banner_id PK
+        string store_id PK
+        string ean PK
+        double unit_price "ARS per g, ml or unit"
+        int price_days
+    }
+    fct_price_index {
+        string geography_type PK "region, province"
+        string geography PK
+        string category_code PK
+        date price_month PK
+        date base_month
+        decimal index_value "base month = 100"
+        int items
+        int products
+        int series
+        int stores
+        int retailers
+    }
+    fct_price_index_vs_cpi {
+        string geography_type PK
+        string geography PK
+        string category_code PK
+        date price_month PK
+        string cpi_source "INDEC, DEIE"
+        decimal shelf_index
+        decimal cpi_index
+        decimal shelf_monthly_change_pct
+        decimal cpi_monthly_change_pct
+        decimal index_gap_points
+    }
