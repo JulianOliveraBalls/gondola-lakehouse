@@ -43,6 +43,8 @@ vars:
   gba_radius_km: 40
   # Month where the price index is 100: the first complete month in bronze (ADR 0002 §5).
   index_base_month: "2027-01-01"
+  # Day where the daily price index is 100: the first day in bronze.
+  index_base_date: "2026-12-15"
   # Days with a price a product needs in a store, in a month, to count in the index.
   index_min_price_days: 10
   # Monthly move of a unit price, up or down, that assert_no_odd_price_jumps reports.
