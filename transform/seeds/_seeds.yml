@@ -98,3 +98,39 @@ seeds:
         description: Index level, December 2016 = 100.
         data_tests:
           - not_null
+
+  - name: deie_cpi
+    description: >
+      CPI of Gran Mendoza (base 2010 = 100) published by the DEIE, the provincial
+      benchmark of the shelf price index (ADR 0002 §1). It only opens the index by
+      chapter, so food and drinks is a single number; the detail by class comes from
+      indec_cpi. Taken from the open series in datos.gob.ar (dataset sspm 195), which runs
+      months behind, and from the monthly DEIE PDF for the latest months. The report only
+      has two months of each chapter, so food for August and September 2026 is missing
+      until the open series catches up.
+    config:
+      column_types:
+        cpi_month: date
+        chapter: varchar
+        index_value: decimal(18, 1)
+    data_tests:
+      - unique_combination:
+          name: deie_cpi_unique_key
+          arguments:
+            columns: [cpi_month, chapter]
+    columns:
+      - name: cpi_month
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: chapter
+        description: general or food_and_drinks (Alimentos y bebidas).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [general, food_and_drinks]
+      - name: index_value
+        description: Index level, 2010 = 100.
+        data_tests:
+          - not_null
