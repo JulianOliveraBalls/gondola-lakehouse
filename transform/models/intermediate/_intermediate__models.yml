@@ -1,10 +1,26 @@
 version: 2
 
 models:
+  - name: int_sepa__placeholder_prices
+    description: >
+      Prices to reject because the retailer published the same amount for many unrelated
+      products that day (ADR 0002 §6). Empty on most days.
+    data_tests:
+      - unique_combination:
+          name: int_sepa__placeholder_prices_unique_key
+          arguments:
+            columns: [price_date, retailer_id, ean, list_price]
+    columns:
+      - name: list_price
+        description: The placeholder amount, in ARS.
+      - name: stores
+        description: Stores that published it for this product.
+
   - name: int_sepa__prices_classified
     description: >
       Prices with exact duplicates collapsed and a rejection_reason for rows that cannot
-      enter silver (conflicting prices for one key, list or reference price null or <= 0).
+      enter silver (conflicting prices for one key, list or reference price null or <= 0,
+      placeholder prices).
     columns:
       - name: rejection_reason
         description: Null when the row is valid; otherwise why it was kept out of silver.

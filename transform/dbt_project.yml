@@ -31,6 +31,9 @@ vars:
   # Share of a retailer's daily prices that must have the same reference price problem
   # before assert_reference_prices_are_coherent reports it.
   min_incoherent_share: 0.01
+  # Products of one retailer that must share a price on a day before it can be a placeholder
+  # (int_sepa__placeholder_prices).
+  placeholder_min_products: 100
   # INDEC GBA region (dim_stores): stores of Buenos Aires province within this radius of
   # the city centre (Obelisco) count as GBA. Covers the 24 districts around the city.
   gba_centre_latitude: -34.6037

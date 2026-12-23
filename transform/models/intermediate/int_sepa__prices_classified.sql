@@ -48,13 +48,25 @@ counted as (
             partition by price_date, retailer_id, banner_id, store_id, ean
         ) as prices_per_key
     from deduplicated
+),
+
+-- A handful of rows, so this join costs nothing next to the day of prices.
+placeholders as (
+    select * from {{ ref('int_sepa__placeholder_prices') }}
 )
 
 select
-    * exclude (prices_per_key),
+    counted.* exclude (prices_per_key),
     case
         when prices_per_key > 1 then 'conflicting_prices'
-        when list_price is null or list_price <= 0 then 'invalid_list_price'
+        when counted.list_price is null or counted.list_price <= 0 then 'invalid_list_price'
         when reference_price is null or reference_price <= 0 then 'invalid_reference_price'
+        when placeholders.list_price is not null then 'placeholder_price'
     end as rejection_reason
 from counted
+left join placeholders
+    on
+        counted.price_date = placeholders.price_date
+        and counted.retailer_id = placeholders.retailer_id
+        and counted.ean = placeholders.ean
+        and counted.list_price = placeholders.list_price

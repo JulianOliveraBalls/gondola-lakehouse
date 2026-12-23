@@ -7,12 +7,18 @@ models:
       instead of failing the run (ADR 0002 §6).
     columns:
       - name: rejection_reason
-        description: conflicting_prices, invalid_list_price or invalid_reference_price.
+        description: >
+          conflicting_prices, invalid_list_price, invalid_reference_price or
+          placeholder_price (one price repeated across many unrelated products).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [conflicting_prices, invalid_list_price, invalid_reference_price]
+                values:
+                  - conflicting_prices
+                  - invalid_list_price
+                  - invalid_reference_price
+                  - placeholder_price
 
   - name: discarded_daily_products
     description: >
