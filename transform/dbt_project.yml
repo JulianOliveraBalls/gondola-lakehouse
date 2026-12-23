@@ -21,6 +21,8 @@ models:
       +schema: intermediate
     silver:
       +schema: silver
+    gold:
+      +schema: gold
     audit:
       +schema: audit
 
@@ -39,6 +41,12 @@ vars:
   gba_centre_latitude: -34.6037
   gba_centre_longitude: -58.3816
   gba_radius_km: 40
+  # Month where the price index is 100: the first complete month in bronze (ADR 0002 §5).
+  index_base_month: "2027-01-01"
+  # Days with a price a product needs in a store, in a month, to count in the index.
+  index_min_price_days: 10
+  # Monthly move of a unit price, up or down, that assert_no_odd_price_jumps reports.
+  max_monthly_price_ratio: 2
 
 data_tests:
   gondola:

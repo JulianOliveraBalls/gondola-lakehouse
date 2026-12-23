@@ -1,0 +1,243 @@
+version: 2
+
+# Gold has a contract: the dashboard reads these columns, so a renamed column or a changed
+# type fails the build instead of breaking the chart (ADR 0002 §6).
+
+models:
+  - name: fct_price_index
+    description: >
+      Monthly shelf price index (Jevons) by geography and category, base month = 100 (ADR
+      0002 §5). A series is a product in a store; it counts in a month when it has enough
+      days with a price (var index_min_price_days) in that month and in the base month. Empty
+      until the base month (var index_base_month) has that many days. The basket is packaged
+      food and drinks only, so 01.1.2 is mostly cold cuts and 01.1.7 canned vegetables, while
+      the official classes also include fresh products.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          name: fct_price_index_unique_key
+          arguments:
+            columns: [geography_type, geography, category_code, price_month]
+    columns:
+      - name: geography_type
+        description: region (INDEC region) or province.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [region, province]
+      - name: geography
+        description: >
+          INDEC region or Mendoza. Mendoza stores also count in Cuyo, so never add them up.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: category_code
+        description: >
+          COICOP class (01.1.1), group (01.1, 02.1) or division (01), or total for the whole
+          basket, drinks with alcohol included.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: price_month
+        description: First day of the month. The latest month can still be in progress.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: base_month
+        description: Month where the index is 100.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: index_value
+        description: Index level, base month = 100.
+        data_type: decimal(18, 4)
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 50
+                max_value: 1000
+      - name: items
+        description: Basket items with at least one series.
+        data_type: integer
+      - name: products
+        description: Products (EAN) with at least one series.
+        data_type: integer
+      - name: series
+        description: Product and store pairs compared with the base month.
+        data_type: integer
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 10000000
+      - name: stores
+        description: Stores with at least one series.
+        data_type: integer
+      - name: retailers
+        description: Retailers with at least one series. Few of them make a fragile index.
+        data_type: integer
+
+  - name: fct_price_index_vs_cpi
+    description: >
+      The shelf price index next to the official CPI of the same geography and category,
+      both rebased to the same month (ADR 0002 §1): INDEC for the regions, DEIE for Mendoza,
+      which only opens food and drinks as a whole. Categories without an official CPI are
+      left out.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique_combination:
+          name: fct_price_index_vs_cpi_unique_key
+          arguments:
+            columns: [geography_type, geography, category_code, price_month]
+    columns:
+      - name: geography_type
+        description: region or province.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: geography
+        description: INDEC region or Mendoza.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: category_code
+        description: Same codes as fct_price_index.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: price_month
+        description: First day of the month.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: base_month
+        description: Month where both indices are 100.
+        data_type: date
+        data_tests:
+          - not_null
+      - name: cpi_source
+        description: INDEC or DEIE.
+        data_type: varchar
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [INDEC, DEIE]
+      - name: shelf_index
+        description: index_value of fct_price_index.
+        data_type: decimal(18, 4)
+        data_tests:
+          - not_null
+      - name: cpi_index
+        description: Official CPI, base month = 100. Null until that month is published.
+        data_type: decimal(18, 4)
+      - name: shelf_monthly_change_pct
+        description: Change of the shelf index over the previous month, in percent.
+        data_type: decimal(18, 2)
+      - name: cpi_monthly_change_pct
+        description: Change of the official CPI over the previous month, in percent.
+        data_type: decimal(18, 2)
+      - name: index_gap_points
+        description: Shelf index minus official CPI, in index points.
+        data_type: decimal(18, 2)
+
+unit_tests:
+  # Rice moves x1.21 and x1.00, so its geometric mean is x1.10 (the arithmetic one would be
+  # 1.105); beer moves x1.331. The total is the geometric mean of both items:
+  # sqrt(1.1 * 1.331) = 1.21.
+  - name: price_index_matches_hand_calculation
+    description: >
+      Jevons within each item, then the same weight per item. A series with too few days, a
+      product missing in the base month and a month before the base stay out.
+    model: fct_price_index
+    overrides:
+      vars:
+        index_base_month: "2027-01-01"
+        index_min_price_days: 10
+    given:
+      - input: ref('basket_products')
+        rows:
+          - {ean: "1", basket_item: rice, coicop_code: "01.1.1"}
+          - {ean: "2", basket_item: rice, coicop_code: "01.1.1"}
+          - {ean: "3", basket_item: beer, coicop_code: "02.1"}
+      - input: ref('dim_stores')
+        rows:
+          - {retailer_id: 1, banner_id: 1, store_id: 1, valid_from: 2026-12-15, valid_to: null, province_code: AR-M, indec_region: Cuyo}
+          - {retailer_id: 1, banner_id: 1, store_id: 2, valid_from: 2026-12-15, valid_to: null, province_code: AR-C, indec_region: GBA}
+      - input: ref('int_basket_monthly_prices')
+        rows:
+          - {price_month: 2026-12-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "1", unit_price: 1, price_days: 17}
+          - {price_month: 2027-01-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "1", unit_price: 2, price_days: 31}
+          - {price_month: 2027-02-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "1", unit_price: 2.42, price_days: 28}
+          - {price_month: 2027-01-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "2", unit_price: 5, price_days: 10}
+          - {price_month: 2027-02-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "2", unit_price: 5, price_days: 10}
+          - {price_month: 2027-01-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "3", unit_price: 1000, price_days: 31}
+          - {price_month: 2027-02-01, retailer_id: 1, banner_id: 1, store_id: 1, ean: "3", unit_price: 1331, price_days: 28}
+          - {price_month: 2027-01-01, retailer_id: 1, banner_id: 1, store_id: 2, ean: "1", unit_price: 2, price_days: 31}
+          - {price_month: 2027-02-01, retailer_id: 1, banner_id: 1, store_id: 2, ean: "1", unit_price: 9, price_days: 9}
+          - {price_month: 2027-02-01, retailer_id: 1, banner_id: 1, store_id: 2, ean: "3", unit_price: 9, price_days: 28}
+    expect:
+      rows:
+        - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "01.1", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "01", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "02.1", price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+        - {geography: Cuyo, category_code: total, price_month: 2027-01-01, index_value: 100, products: 3, series: 3, stores: 1}
+        - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "01.1", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "01", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Cuyo, category_code: "02.1", price_month: 2027-02-01, index_value: 133.1, products: 1, series: 1, stores: 1}
+        - {geography: Cuyo, category_code: total, price_month: 2027-02-01, index_value: 121, products: 3, series: 3, stores: 1}
+        - {geography: Mendoza, category_code: "01.1.1", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "01.1", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "01", price_month: 2027-01-01, index_value: 100, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "02.1", price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+        - {geography: Mendoza, category_code: total, price_month: 2027-01-01, index_value: 100, products: 3, series: 3, stores: 1}
+        - {geography: Mendoza, category_code: "01.1.1", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "01.1", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "01", price_month: 2027-02-01, index_value: 110, products: 2, series: 2, stores: 1}
+        - {geography: Mendoza, category_code: "02.1", price_month: 2027-02-01, index_value: 133.1, products: 1, series: 1, stores: 1}
+        - {geography: Mendoza, category_code: total, price_month: 2027-02-01, index_value: 121, products: 3, series: 3, stores: 1}
+        # The rice of the GBA store has a base but too few days in February.
+        - {geography: GBA, category_code: "01.1.1", price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+        - {geography: GBA, category_code: "01.1", price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+        - {geography: GBA, category_code: "01", price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+        - {geography: GBA, category_code: total, price_month: 2027-01-01, index_value: 100, products: 1, series: 1, stores: 1}
+
+  - name: price_index_vs_cpi_uses_the_same_base
+    description: >
+      The CPI is rebased to the base month, and a month without a CPI keeps the shelf index.
+    model: fct_price_index_vs_cpi
+    overrides:
+      vars:
+        index_base_month: "2027-01-01"
+    given:
+      - input: ref('fct_price_index')
+        rows:
+          - {geography_type: region, geography: Cuyo, category_code: "01.1.1", price_month: 2027-01-01, index_value: 100}
+          - {geography_type: region, geography: Cuyo, category_code: "01.1.1", price_month: 2027-02-01, index_value: 110}
+          - {geography_type: region, geography: Cuyo, category_code: "01.1.1", price_month: 2027-03-01, index_value: 121}
+          - {geography_type: region, geography: Cuyo, category_code: "01.1.9", price_month: 2027-02-01, index_value: 150}
+          - {geography_type: province, geography: Mendoza, category_code: total, price_month: 2027-02-01, index_value: 104}
+      - input: ref('indec_cpi')
+        rows:
+          - {indec_region: Cuyo, coicop_code: "01.1.1", cpi_month: 2027-01-01, index_value: 20000}
+          - {indec_region: Cuyo, coicop_code: "01.1.1", cpi_month: 2027-02-01, index_value: 21000}
+      - input: ref('deie_cpi')
+        rows:
+          - {chapter: food_and_drinks, cpi_month: 2027-01-01, index_value: 50000}
+          - {chapter: food_and_drinks, cpi_month: 2027-02-01, index_value: 51000}
+          - {chapter: general, cpi_month: 2027-02-01, index_value: 99000}
+    expect:
+      rows:
+        - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-01-01, cpi_source: INDEC, shelf_index: 100, cpi_index: 100, shelf_monthly_change_pct: null, cpi_monthly_change_pct: null, index_gap_points: 0}
+        - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-02-01, cpi_source: INDEC, shelf_index: 110, cpi_index: 105, shelf_monthly_change_pct: 10, cpi_monthly_change_pct: 5, index_gap_points: 5}
+        - {geography: Cuyo, category_code: "01.1.1", price_month: 2027-03-01, cpi_source: INDEC, shelf_index: 121, cpi_index: null, shelf_monthly_change_pct: 10, cpi_monthly_change_pct: null, index_gap_points: null}
+        - {geography: Mendoza, category_code: total, price_month: 2027-02-01, cpi_source: DEIE, shelf_index: 104, cpi_index: 102, shelf_monthly_change_pct: null, cpi_monthly_change_pct: null, index_gap_points: 2}
