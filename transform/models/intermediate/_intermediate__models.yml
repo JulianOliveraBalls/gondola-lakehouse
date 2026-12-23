@@ -25,6 +25,27 @@ models:
       - name: rejection_reason
         description: Null when the row is valid; otherwise why it was kept out of silver.
 
+  - name: int_basket_monthly_prices
+    description: >
+      Average unit price of each basket product by store and month, from the valid prices of
+      silver. Every series is here, also the ones with too few days to enter the index.
+    data_tests:
+      - unique_combination:
+          name: int_basket_monthly_prices_unique_key
+          arguments:
+            columns: [price_month, retailer_id, banner_id, store_id, ean]
+    columns:
+      - name: price_month
+        description: First day of the month.
+      - name: unit_price
+        description: >
+          Average of list_price divided by the package size in force each day, in ARS per g,
+          ml or unit. Only comparable within the same product.
+        data_tests:
+          - not_null
+      - name: price_days
+        description: Days of the month with a valid price.
+
   - name: int_sepa__daily_product_presentations
     description: >
       One row per product (EAN) and day with its most published description and brand,
