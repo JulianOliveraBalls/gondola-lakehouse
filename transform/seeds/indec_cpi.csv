@@ -1,0 +1,1153 @@
+cpi_month,indec_region,coicop_code,coicop_description,index_value
+2025-12-01,Cuyo,0,Nivel general,10255.4297
+2025-12-01,Cuyo,01,Alimentos y bebidas no alcohólicas,10943.8035
+2025-12-01,Cuyo,01.1,Alimentos,11020.6232
+2025-12-01,Cuyo,01.1.1,Pan y cereales,10057.036
+2025-12-01,Cuyo,01.1.2,Carnes y derivados,12413.9298
+2025-12-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",10637.5583
+2025-12-01,Cuyo,01.1.5,"Aceites, grasas y manteca",12242.4695
+2025-12-01,Cuyo,01.1.6,Frutas,11815.1564
+2025-12-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",8391.0535
+2025-12-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9976.631
+2025-12-01,Cuyo,01.2,Bebidas no alcohólicas,10280.3151
+2025-12-01,Cuyo,01.2.1,"Café, té, yerba y cacao",10747.2651
+2025-12-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10144.7489
+2025-12-01,Cuyo,02,Bebidas alcohólicas y tabaco,7123.9874
+2025-12-01,Cuyo,02.1,Bebidas alcohólicas,7267.5956
+2025-12-01,Cuyo,02.2,Tabaco,7028.8656
+2025-12-01,GBA,0,Nivel general,10115.6707
+2025-12-01,GBA,01,Alimentos y bebidas no alcohólicas,10831.7216
+2025-12-01,GBA,01.1,Alimentos,11007.2027
+2025-12-01,GBA,01.1.1,Pan y cereales,10420.8238
+2025-12-01,GBA,01.1.2,Carnes y derivados,12185.9376
+2025-12-01,GBA,01.1.4,"Leche, productos lácteos y huevos",11472.6162
+2025-12-01,GBA,01.1.5,"Aceites, grasas y manteca",11173.8211
+2025-12-01,GBA,01.1.6,Frutas,11584.7735
+2025-12-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",8408.002
+2025-12-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9634.2385
+2025-12-01,GBA,01.2,Bebidas no alcohólicas,9682.5722
+2025-12-01,GBA,01.2.1,"Café, té, yerba y cacao",10432.9061
+2025-12-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9472.164
+2025-12-01,GBA,02,Bebidas alcohólicas y tabaco,7576.6269
+2025-12-01,GBA,02.1,Bebidas alcohólicas,8266.4796
+2025-12-01,GBA,02.2,Tabaco,7047.5562
+2025-12-01,Noreste,0,Nivel general,9968.3824
+2025-12-01,Noreste,01,Alimentos y bebidas no alcohólicas,10337.6826
+2025-12-01,Noreste,01.1,Alimentos,10513.5551
+2025-12-01,Noreste,01.1.1,Pan y cereales,8573.7118
+2025-12-01,Noreste,01.1.2,Carnes y derivados,12366.1553
+2025-12-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",10195.1953
+2025-12-01,Noreste,01.1.5,"Aceites, grasas y manteca",11729.5893
+2025-12-01,Noreste,01.1.6,Frutas,10219.3813
+2025-12-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",7979.7698
+2025-12-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9270.9557
+2025-12-01,Noreste,01.2,Bebidas no alcohólicas,8806.1902
+2025-12-01,Noreste,01.2.1,"Café, té, yerba y cacao",8578.3364
+2025-12-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",8884.4208
+2025-12-01,Noreste,02,Bebidas alcohólicas y tabaco,7516.5436
+2025-12-01,Noreste,02.1,Bebidas alcohólicas,7988.327
+2025-12-01,Noreste,02.2,Tabaco,6916.4322
+2025-12-01,Noroeste,0,Nivel general,10137.067
+2025-12-01,Noroeste,01,Alimentos y bebidas no alcohólicas,10396.0211
+2025-12-01,Noroeste,01.1,Alimentos,10632.7788
+2025-12-01,Noroeste,01.1.1,Pan y cereales,9569.7743
+2025-12-01,Noroeste,01.1.2,Carnes y derivados,12094.0549
+2025-12-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",9943.9408
+2025-12-01,Noroeste,01.1.5,"Aceites, grasas y manteca",12539.8939
+2025-12-01,Noroeste,01.1.6,Frutas,10912.6591
+2025-12-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",8170.487
+2025-12-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9664.3468
+2025-12-01,Noroeste,01.2,Bebidas no alcohólicas,8749.3668
+2025-12-01,Noroeste,01.2.1,"Café, té, yerba y cacao",9823.4168
+2025-12-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",8566.1694
+2025-12-01,Noroeste,02,Bebidas alcohólicas y tabaco,7157.5532
+2025-12-01,Noroeste,02.1,Bebidas alcohólicas,7299.7848
+2025-12-01,Noroeste,02.2,Tabaco,7046.6079
+2025-12-01,Pampeana,0,Nivel general,10107.6074
+2025-12-01,Pampeana,01,Alimentos y bebidas no alcohólicas,10770.1668
+2025-12-01,Pampeana,01.1,Alimentos,10856.6046
+2025-12-01,Pampeana,01.1.1,Pan y cereales,10359.6113
+2025-12-01,Pampeana,01.1.2,Carnes y derivados,12100.1603
+2025-12-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",10580.4833
+2025-12-01,Pampeana,01.1.5,"Aceites, grasas y manteca",11247.6152
+2025-12-01,Pampeana,01.1.6,Frutas,11038.6153
+2025-12-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",8193.0949
+2025-12-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10317.6776
+2025-12-01,Pampeana,01.2,Bebidas no alcohólicas,10008.5663
+2025-12-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10159.1458
+2025-12-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9949.3378
+2025-12-01,Pampeana,02,Bebidas alcohólicas y tabaco,7518.2133
+2025-12-01,Pampeana,02.1,Bebidas alcohólicas,7793.1741
+2025-12-01,Pampeana,02.2,Tabaco,7272.7086
+2025-12-01,Patagonia,0,Nivel general,10258.6285
+2025-12-01,Patagonia,01,Alimentos y bebidas no alcohólicas,10500.1758
+2025-12-01,Patagonia,01.1,Alimentos,10461.6798
+2025-12-01,Patagonia,01.1.1,Pan y cereales,10106.4214
+2025-12-01,Patagonia,01.1.2,Carnes y derivados,10749.0866
+2025-12-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",11504.9515
+2025-12-01,Patagonia,01.1.5,"Aceites, grasas y manteca",11574.2633
+2025-12-01,Patagonia,01.1.6,Frutas,10843.4374
+2025-12-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",8311.6187
+2025-12-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10389.1693
+2025-12-01,Patagonia,01.2,Bebidas no alcohólicas,10858.9362
+2025-12-01,Patagonia,01.2.1,"Café, té, yerba y cacao",10527.4474
+2025-12-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10975.7703
+2025-12-01,Patagonia,02,Bebidas alcohólicas y tabaco,7543.5842
+2025-12-01,Patagonia,02.1,Bebidas alcohólicas,7975.1379
+2025-12-01,Patagonia,02.2,Tabaco,7256.4697
+2026-01-01,Cuyo,0,Nivel general,10561.6315
+2026-01-01,Cuyo,01,Alimentos y bebidas no alcohólicas,11378.8779
+2026-01-01,Cuyo,01.1,Alimentos,11497.6766
+2026-01-01,Cuyo,01.1.1,Pan y cereales,10249.3365
+2026-01-01,Cuyo,01.1.2,Carnes y derivados,12967.9165
+2026-01-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",10625.8466
+2026-01-01,Cuyo,01.1.5,"Aceites, grasas y manteca",12697.6725
+2026-01-01,Cuyo,01.1.6,Frutas,12479.602
+2026-01-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",9762.1704
+2026-01-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10293.9624
+2026-01-01,Cuyo,01.2,Bebidas no alcohólicas,10352.819
+2026-01-01,Cuyo,01.2.1,"Café, té, yerba y cacao",10755.5166
+2026-01-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10235.9067
+2026-01-01,Cuyo,02,Bebidas alcohólicas y tabaco,7230.463
+2026-01-01,Cuyo,02.1,Bebidas alcohólicas,7307.4145
+2026-01-01,Cuyo,02.2,Tabaco,7179.4926
+2026-01-01,GBA,0,Nivel general,10395.7458
+2026-01-01,GBA,01,Alimentos y bebidas no alcohólicas,11382.0015
+2026-01-01,GBA,01.1,Alimentos,11614.9685
+2026-01-01,GBA,01.1.1,Pan y cereales,10661.5574
+2026-01-01,GBA,01.1.2,Carnes y derivados,12725.6651
+2026-01-01,GBA,01.1.4,"Leche, productos lácteos y huevos",11581.4313
+2026-01-01,GBA,01.1.5,"Aceites, grasas y manteca",11603.8856
+2026-01-01,GBA,01.1.6,Frutas,12171.2484
+2026-01-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",10760.5464
+2026-01-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10035.8984
+2026-01-01,GBA,01.2,Bebidas no alcohólicas,9856.4026
+2026-01-01,GBA,01.2.1,"Café, té, yerba y cacao",10667.5099
+2026-01-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9628.9524
+2026-01-01,GBA,02,Bebidas alcohólicas y tabaco,7675.7163
+2026-01-01,GBA,02.1,Bebidas alcohólicas,8328.5917
+2026-01-01,GBA,02.2,Tabaco,7175.0046
+2026-01-01,Noreste,0,Nivel general,10350.7115
+2026-01-01,Noreste,01,Alimentos y bebidas no alcohólicas,10833.3964
+2026-01-01,Noreste,01.1,Alimentos,11037.0099
+2026-01-01,Noreste,01.1.1,Pan y cereales,8673.1817
+2026-01-01,Noreste,01.1.2,Carnes y derivados,12999.3986
+2026-01-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",10272.9324
+2026-01-01,Noreste,01.1.5,"Aceites, grasas y manteca",12193.2865
+2026-01-01,Noreste,01.1.6,Frutas,10839.7269
+2026-01-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",9496.8475
+2026-01-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9565.8262
+2026-01-01,Noreste,01.2,Bebidas no alcohólicas,9060.3366
+2026-01-01,Noreste,01.2.1,"Café, té, yerba y cacao",8751.1347
+2026-01-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9166.497
+2026-01-01,Noreste,02,Bebidas alcohólicas y tabaco,7645.4722
+2026-01-01,Noreste,02.1,Bebidas alcohólicas,8120.2228
+2026-01-01,Noreste,02.2,Tabaco,7041.5864
+2026-01-01,Noroeste,0,Nivel general,10425.8507
+2026-01-01,Noroeste,01,Alimentos y bebidas no alcohólicas,10823.6545
+2026-01-01,Noroeste,01.1,Alimentos,11098.2488
+2026-01-01,Noroeste,01.1.1,Pan y cereales,9645.052
+2026-01-01,Noroeste,01.1.2,Carnes y derivados,12628.5893
+2026-01-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",10019.4994
+2026-01-01,Noroeste,01.1.5,"Aceites, grasas y manteca",12931.4202
+2026-01-01,Noroeste,01.1.6,Frutas,11198.4548
+2026-01-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",9695.6249
+2026-01-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9937.5138
+2026-01-01,Noroeste,01.2,Bebidas no alcohólicas,8913.8469
+2026-01-01,Noroeste,01.2.1,"Café, té, yerba y cacao",9870.178
+2026-01-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",8750.7284
+2026-01-01,Noroeste,02,Bebidas alcohólicas y tabaco,7274.6871
+2026-01-01,Noroeste,02.1,Bebidas alcohólicas,7404.8337
+2026-01-01,Noroeste,02.2,Tabaco,7173.1687
+2026-01-01,Pampeana,0,Nivel general,10400.4968
+2026-01-01,Pampeana,01,Alimentos y bebidas no alcohólicas,11257.2532
+2026-01-01,Pampeana,01.1,Alimentos,11385.0537
+2026-01-01,Pampeana,01.1.1,Pan y cereales,10506.3247
+2026-01-01,Pampeana,01.1.2,Carnes y derivados,12632.961
+2026-01-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",10692.4967
+2026-01-01,Pampeana,01.1.5,"Aceites, grasas y manteca",11556.0358
+2026-01-01,Pampeana,01.1.6,Frutas,11780.6635
+2026-01-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",9984.4912
+2026-01-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10666.8539
+2026-01-01,Pampeana,01.2,Bebidas no alcohólicas,10131.2064
+2026-01-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10272.5544
+2026-01-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10075.6091
+2026-01-01,Pampeana,02,Bebidas alcohólicas y tabaco,7640.9299
+2026-01-01,Pampeana,02.1,Bebidas alcohólicas,7901.6679
+2026-01-01,Pampeana,02.2,Tabaco,7408.1244
+2026-01-01,Patagonia,0,Nivel general,10554.0348
+2026-01-01,Patagonia,01,Alimentos y bebidas no alcohólicas,10853.2056
+2026-01-01,Patagonia,01.1,Alimentos,10836.6386
+2026-01-01,Patagonia,01.1.1,Pan y cereales,10346.2258
+2026-01-01,Patagonia,01.1.2,Carnes y derivados,11260.9038
+2026-01-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",11630.8296
+2026-01-01,Patagonia,01.1.5,"Aceites, grasas y manteca",11880.1451
+2026-01-01,Patagonia,01.1.6,Frutas,11524.5963
+2026-01-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",8763.2736
+2026-01-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10581.1831
+2026-01-01,Patagonia,01.2,Bebidas no alcohólicas,11007.6012
+2026-01-01,Patagonia,01.2.1,"Café, té, yerba y cacao",10577.5795
+2026-01-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11159.1635
+2026-01-01,Patagonia,02,Bebidas alcohólicas y tabaco,7710.4912
+2026-01-01,Patagonia,02.1,Bebidas alcohólicas,8185.7396
+2026-01-01,Patagonia,02.2,Tabaco,7394.3065
+2026-02-01,Cuyo,0,Nivel general,10921.6567
+2026-02-01,Cuyo,01,Alimentos y bebidas no alcohólicas,11873.7168
+2026-02-01,Cuyo,01.1,Alimentos,12020.123
+2026-02-01,Cuyo,01.1.1,Pan y cereales,10497.8784
+2026-02-01,Cuyo,01.1.2,Carnes y derivados,13776.3348
+2026-02-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",10915.6078
+2026-02-01,Cuyo,01.1.5,"Aceites, grasas y manteca",12949.9719
+2026-02-01,Cuyo,01.1.6,Frutas,12188.0313
+2026-02-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",10625.6489
+2026-02-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10372.0655
+2026-02-01,Cuyo,01.2,Bebidas no alcohólicas,10609.2126
+2026-02-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11093.5722
+2026-02-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10468.592
+2026-02-01,Cuyo,02,Bebidas alcohólicas y tabaco,7292.6106
+2026-02-01,Cuyo,02.1,Bebidas alcohólicas,7463.1064
+2026-02-01,Cuyo,02.2,Tabaco,7179.6792
+2026-02-01,GBA,0,Nivel general,10667.6896
+2026-02-01,GBA,01,Alimentos y bebidas no alcohólicas,11722.1086
+2026-02-01,GBA,01.1,Alimentos,11978.0409
+2026-02-01,GBA,01.1.1,Pan y cereales,10824.5009
+2026-02-01,GBA,01.1.2,Carnes y derivados,13645.5375
+2026-02-01,GBA,01.1.4,"Leche, productos lácteos y huevos",11839.2095
+2026-02-01,GBA,01.1.5,"Aceites, grasas y manteca",11986.4453
+2026-02-01,GBA,01.1.6,Frutas,12077.2196
+2026-02-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",10275.1014
+2026-02-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10280.9935
+2026-02-01,GBA,01.2,Bebidas no alcohólicas,10046.12
+2026-02-01,GBA,01.2.1,"Café, té, yerba y cacao",10830.1253
+2026-02-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9826.2697
+2026-02-01,GBA,02,Bebidas alcohólicas y tabaco,7700.5825
+2026-02-01,GBA,02.1,Bebidas alcohólicas,8386.0162
+2026-02-01,GBA,02.2,Tabaco,7174.9009
+2026-02-01,Noreste,0,Nivel general,10676.7516
+2026-02-01,Noreste,01,Alimentos y bebidas no alcohólicas,11321.757
+2026-02-01,Noreste,01.1,Alimentos,11553.6342
+2026-02-01,Noreste,01.1.1,Pan y cereales,8763.3546
+2026-02-01,Noreste,01.1.2,Carnes y derivados,13865.3602
+2026-02-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",10531.561
+2026-02-01,Noreste,01.1.5,"Aceites, grasas y manteca",12922.219
+2026-02-01,Noreste,01.1.6,Frutas,10894.5935
+2026-02-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",10051.9843
+2026-02-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",9860.5817
+2026-02-01,Noreste,01.2,Bebidas no alcohólicas,9302.5781
+2026-02-01,Noreste,01.2.1,"Café, té, yerba y cacao",8884.4898
+2026-02-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9446.1231
+2026-02-01,Noreste,02,Bebidas alcohólicas y tabaco,7801.6843
+2026-02-01,Noreste,02.1,Bebidas alcohólicas,8398.4891
+2026-02-01,Noreste,02.2,Tabaco,7042.5449
+2026-02-01,Noroeste,0,Nivel general,10795.0756
+2026-02-01,Noroeste,01,Alimentos y bebidas no alcohólicas,11270.1511
+2026-02-01,Noroeste,01.1,Alimentos,11574.7153
+2026-02-01,Noroeste,01.1.1,Pan y cereales,9808.517
+2026-02-01,Noroeste,01.1.2,Carnes y derivados,13417.8676
+2026-02-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",10163.8316
+2026-02-01,Noroeste,01.1.5,"Aceites, grasas y manteca",13373.4716
+2026-02-01,Noroeste,01.1.6,Frutas,11144.172
+2026-02-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",10309.0611
+2026-02-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10223.5946
+2026-02-01,Noroeste,01.2,Bebidas no alcohólicas,9151.9016
+2026-02-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10010.951
+2026-02-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9005.3762
+2026-02-01,Noroeste,02,Bebidas alcohólicas y tabaco,7303.9694
+2026-02-01,Noroeste,02.1,Bebidas alcohólicas,7471.8711
+2026-02-01,Noroeste,02.2,Tabaco,7173.0006
+2026-02-01,Pampeana,0,Nivel general,10714.2389
+2026-02-01,Pampeana,01,Alimentos y bebidas no alcohólicas,11640.9391
+2026-02-01,Pampeana,01.1,Alimentos,11785.8634
+2026-02-01,Pampeana,01.1.1,Pan y cereales,10675.4122
+2026-02-01,Pampeana,01.1.2,Carnes y derivados,13423.2878
+2026-02-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",10893.9336
+2026-02-01,Pampeana,01.1.5,"Aceites, grasas y manteca",11832.2775
+2026-02-01,Pampeana,01.1.6,Frutas,11787.8872
+2026-02-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",10001.5604
+2026-02-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10972.6022
+2026-02-01,Pampeana,01.2,Bebidas no alcohólicas,10364.0155
+2026-02-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10384.8673
+2026-02-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10355.8137
+2026-02-01,Pampeana,02,Bebidas alcohólicas y tabaco,7700.467
+2026-02-01,Pampeana,02.1,Bebidas alcohólicas,8023.9745
+2026-02-01,Pampeana,02.2,Tabaco,7411.6163
+2026-02-01,Patagonia,0,Nivel general,10868.5551
+2026-02-01,Patagonia,01,Alimentos y bebidas no alcohólicas,11125.5091
+2026-02-01,Patagonia,01.1,Alimentos,11116.6566
+2026-02-01,Patagonia,01.1.1,Pan y cereales,10556.0014
+2026-02-01,Patagonia,01.1.2,Carnes y derivados,11627.7374
+2026-02-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",11808.1254
+2026-02-01,Patagonia,01.1.5,"Aceites, grasas y manteca",12080.3771
+2026-02-01,Patagonia,01.1.6,Frutas,12008.6991
+2026-02-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",8944.9231
+2026-02-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10864.5219
+2026-02-01,Patagonia,01.2,Bebidas no alcohólicas,11208.0083
+2026-02-01,Patagonia,01.2.1,"Café, té, yerba y cacao",10753.4053
+2026-02-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11368.2344
+2026-02-01,Patagonia,02,Bebidas alcohólicas y tabaco,7792.8629
+2026-02-01,Patagonia,02.1,Bebidas alcohólicas,8391.8445
+2026-02-01,Patagonia,02.2,Tabaco,7394.3579
+2026-03-01,Cuyo,0,Nivel general,11271.7383
+2026-03-01,Cuyo,01,Alimentos y bebidas no alcohólicas,12349.6136
+2026-03-01,Cuyo,01.1,Alimentos,12536.947
+2026-03-01,Cuyo,01.1.1,Pan y cereales,10764.3674
+2026-03-01,Cuyo,01.1.2,Carnes y derivados,14860.1868
+2026-03-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",11051.1106
+2026-03-01,Cuyo,01.1.5,"Aceites, grasas y manteca",13251.2417
+2026-03-01,Cuyo,01.1.6,Frutas,12090.481
+2026-03-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",10541.0383
+2026-03-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10523.3743
+2026-03-01,Cuyo,01.2,Bebidas no alcohólicas,10731.6228
+2026-03-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11074.9771
+2026-03-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10631.9392
+2026-03-01,Cuyo,02,Bebidas alcohólicas y tabaco,7445.6832
+2026-03-01,Cuyo,02.1,Bebidas alcohólicas,7502.5008
+2026-03-01,Cuyo,02.2,Tabaco,7408.0489
+2026-03-01,GBA,0,Nivel general,11031.5404
+2026-03-01,GBA,01,Alimentos y bebidas no alcohólicas,12060.9385
+2026-03-01,GBA,01.1,Alimentos,12339.9924
+2026-03-01,GBA,01.1.1,Pan y cereales,11024.776
+2026-03-01,GBA,01.1.2,Carnes y derivados,14587.8975
+2026-03-01,GBA,01.1.4,"Leche, productos lácteos y huevos",12054.3259
+2026-03-01,GBA,01.1.5,"Aceites, grasas y manteca",12302.1977
+2026-03-01,GBA,01.1.6,Frutas,11606.1922
+2026-03-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",9867.2052
+2026-03-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10527.0314
+2026-03-01,GBA,01.2,Bebidas no alcohólicas,10233.536
+2026-03-01,GBA,01.2.1,"Café, té, yerba y cacao",11055.6765
+2026-03-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10002.9918
+2026-03-01,GBA,02,Bebidas alcohólicas y tabaco,7861.3316
+2026-03-01,GBA,02.1,Bebidas alcohólicas,8439.8607
+2026-03-01,GBA,02.2,Tabaco,7417.6386
+2026-03-01,Noreste,0,Nivel general,11119.3596
+2026-03-01,Noreste,01,Alimentos y bebidas no alcohólicas,11826.5533
+2026-03-01,Noreste,01.1,Alimentos,12093.0147
+2026-03-01,Noreste,01.1.1,Pan y cereales,8809.8204
+2026-03-01,Noreste,01.1.2,Carnes y derivados,14923.0946
+2026-03-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",10943.9945
+2026-03-01,Noreste,01.1.5,"Aceites, grasas y manteca",13204.8554
+2026-03-01,Noreste,01.1.6,Frutas,11273.5921
+2026-03-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",9968.0183
+2026-03-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10150.1229
+2026-03-01,Noreste,01.2,Bebidas no alcohólicas,9506.2156
+2026-03-01,Noreste,01.2.1,"Café, té, yerba y cacao",8884.3225
+2026-03-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9719.7343
+2026-03-01,Noreste,02,Bebidas alcohólicas y tabaco,7974.266
+2026-03-01,Noreste,02.1,Bebidas alcohólicas,8519.7738
+2026-03-01,Noreste,02.2,Tabaco,7280.3767
+2026-03-01,Noroeste,0,Nivel general,11221.7466
+2026-03-01,Noroeste,01,Alimentos y bebidas no alcohólicas,11767.7312
+2026-03-01,Noroeste,01.1,Alimentos,12108.2268
+2026-03-01,Noroeste,01.1.1,Pan y cereales,10051.2815
+2026-03-01,Noroeste,01.1.2,Carnes y derivados,14383.0693
+2026-03-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",10358.8972
+2026-03-01,Noroeste,01.1.5,"Aceites, grasas y manteca",13577.503
+2026-03-01,Noroeste,01.1.6,Frutas,11375.1261
+2026-03-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",10566.558
+2026-03-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10437.4566
+2026-03-01,Noroeste,01.2,Bebidas no alcohólicas,9399.5787
+2026-03-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10143.2834
+2026-03-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9272.7272
+2026-03-01,Noroeste,02,Bebidas alcohólicas y tabaco,7480.995
+2026-03-01,Noroeste,02.1,Bebidas alcohólicas,7562.459
+2026-03-01,Noroeste,02.2,Tabaco,7417.4504
+2026-03-01,Pampeana,0,Nivel general,11065.4568
+2026-03-01,Pampeana,01,Alimentos y bebidas no alcohólicas,12052.0367
+2026-03-01,Pampeana,01.1,Alimentos,12220.7961
+2026-03-01,Pampeana,01.1.1,Pan y cereales,10879.7477
+2026-03-01,Pampeana,01.1.2,Carnes y derivados,14374.6949
+2026-03-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",11096.3359
+2026-03-01,Pampeana,01.1.5,"Aceites, grasas y manteca",12136.6541
+2026-03-01,Pampeana,01.1.6,Frutas,11600.8072
+2026-03-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",9843.7252
+2026-03-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11189.1841
+2026-03-01,Pampeana,01.2,Bebidas no alcohólicas,10565.1021
+2026-03-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10421.1091
+2026-03-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10621.7399
+2026-03-01,Pampeana,02,Bebidas alcohólicas y tabaco,7867.5862
+2026-03-01,Pampeana,02.1,Bebidas alcohólicas,8085.4341
+2026-03-01,Pampeana,02.2,Tabaco,7673.076
+2026-03-01,Patagonia,0,Nivel general,11137.8047
+2026-03-01,Patagonia,01,Alimentos y bebidas no alcohólicas,11478.6523
+2026-03-01,Patagonia,01.1,Alimentos,11486.7288
+2026-03-01,Patagonia,01.1.1,Pan y cereales,10844.4571
+2026-03-01,Patagonia,01.1.2,Carnes y derivados,12216.8491
+2026-03-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",12134.2695
+2026-03-01,Patagonia,01.1.5,"Aceites, grasas y manteca",12377.3266
+2026-03-01,Patagonia,01.1.6,Frutas,12125.9729
+2026-03-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",8987.0654
+2026-03-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10993.0957
+2026-03-01,Patagonia,01.2,Bebidas no alcohólicas,11403.384
+2026-03-01,Patagonia,01.2.1,"Café, té, yerba y cacao",10805.8542
+2026-03-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11613.985
+2026-03-01,Patagonia,02,Bebidas alcohólicas y tabaco,7937.7139
+2026-03-01,Patagonia,02.1,Bebidas alcohólicas,8377.9155
+2026-03-01,Patagonia,02.2,Tabaco,7644.8459
+2026-04-01,Cuyo,0,Nivel general,11511.107
+2026-04-01,Cuyo,01,Alimentos y bebidas no alcohólicas,12399.5259
+2026-04-01,Cuyo,01.1,Alimentos,12570.6826
+2026-04-01,Cuyo,01.1.1,Pan y cereales,10924.0414
+2026-04-01,Cuyo,01.1.2,Carnes y derivados,14680.4263
+2026-04-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",11347.8056
+2026-04-01,Cuyo,01.1.5,"Aceites, grasas y manteca",13700.7877
+2026-04-01,Cuyo,01.1.6,Frutas,11568.3172
+2026-04-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",10601.3031
+2026-04-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11017.1609
+2026-04-01,Cuyo,01.2,Bebidas no alcohólicas,10921.2533
+2026-04-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11289.3554
+2026-04-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10814.3849
+2026-04-01,Cuyo,02,Bebidas alcohólicas y tabaco,7619.0297
+2026-04-01,Cuyo,02.1,Bebidas alcohólicas,7662.7391
+2026-04-01,Cuyo,02.2,Tabaco,7590.0779
+2026-04-01,GBA,0,Nivel general,11336.5576
+2026-04-01,GBA,01,Alimentos y bebidas no alcohólicas,12210.6429
+2026-04-01,GBA,01.1,Alimentos,12477.0228
+2026-04-01,GBA,01.1.1,Pan y cereales,11296.0436
+2026-04-01,GBA,01.1.2,Carnes y derivados,14563.8362
+2026-04-01,GBA,01.1.4,"Leche, productos lácteos y huevos",12375.6005
+2026-04-01,GBA,01.1.5,"Aceites, grasas y manteca",12629.8299
+2026-04-01,GBA,01.1.6,Frutas,11388.1488
+2026-04-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",9924.411
+2026-04-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10946.7672
+2026-04-01,GBA,01.2,Bebidas no alcohólicas,10466.2372
+2026-04-01,GBA,01.2.1,"Café, té, yerba y cacao",11283.2545
+2026-04-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10237.1297
+2026-04-01,GBA,02,Bebidas alcohólicas y tabaco,8024.0511
+2026-04-01,GBA,02.1,Bebidas alcohólicas,8614.0585
+2026-04-01,GBA,02.2,Tabaco,7571.5551
+2026-04-01,Noreste,0,Nivel general,11423.3251
+2026-04-01,Noreste,01,Alimentos y bebidas no alcohólicas,12110.8851
+2026-04-01,Noreste,01.1,Alimentos,12377.1764
+2026-04-01,Noreste,01.1.1,Pan y cereales,9062.8397
+2026-04-01,Noreste,01.1.2,Carnes y derivados,15247.4988
+2026-04-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",11328.4534
+2026-04-01,Noreste,01.1.5,"Aceites, grasas y manteca",13629.2467
+2026-04-01,Noreste,01.1.6,Frutas,11132.6991
+2026-04-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",10202.8606
+2026-04-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10478.8228
+2026-04-01,Noreste,01.2,Bebidas no alcohólicas,9792.0289
+2026-04-01,Noreste,01.2.1,"Café, té, yerba y cacao",9042.3957
+2026-04-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10049.4055
+2026-04-01,Noreste,02,Bebidas alcohólicas y tabaco,8117.7346
+2026-04-01,Noreste,02.1,Bebidas alcohólicas,8657.3591
+2026-04-01,Noreste,02.2,Tabaco,7431.3288
+2026-04-01,Noroeste,0,Nivel general,11506.6342
+2026-04-01,Noroeste,01,Alimentos y bebidas no alcohólicas,11946.7493
+2026-04-01,Noroeste,01.1,Alimentos,12278.0673
+2026-04-01,Noroeste,01.1.1,Pan y cereales,10275.6338
+2026-04-01,Noroeste,01.1.2,Carnes y derivados,14659.8719
+2026-04-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",10627.4154
+2026-04-01,Noroeste,01.1.5,"Aceites, grasas y manteca",13981.6128
+2026-04-01,Noroeste,01.1.6,Frutas,10976.833
+2026-04-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",10304.2759
+2026-04-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10737.4545
+2026-04-01,Noroeste,01.2,Bebidas no alcohólicas,9642.4273
+2026-04-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10277.8873
+2026-04-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9534.0388
+2026-04-01,Noroeste,02,Bebidas alcohólicas y tabaco,7612.2372
+2026-04-01,Noroeste,02.1,Bebidas alcohólicas,7666.4871
+2026-04-01,Noroeste,02.2,Tabaco,7569.9206
+2026-04-01,Pampeana,0,Nivel general,11330.2697
+2026-04-01,Pampeana,01,Alimentos y bebidas no alcohólicas,12274.5779
+2026-04-01,Pampeana,01.1,Alimentos,12440.6316
+2026-04-01,Pampeana,01.1.1,Pan y cereales,11148.0101
+2026-04-01,Pampeana,01.1.2,Carnes y derivados,14594.2741
+2026-04-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",11436.6064
+2026-04-01,Pampeana,01.1.5,"Aceites, grasas y manteca",12331.2007
+2026-04-01,Pampeana,01.1.6,Frutas,11401.9892
+2026-04-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",9997.4079
+2026-04-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11459.5511
+2026-04-01,Pampeana,01.2,Bebidas no alcohólicas,10811.484
+2026-04-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10551.5571
+2026-04-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10913.7229
+2026-04-01,Pampeana,02,Bebidas alcohólicas y tabaco,7987.4046
+2026-04-01,Pampeana,02.1,Bebidas alcohólicas,8158.5659
+2026-04-01,Pampeana,02.2,Tabaco,7834.5795
+2026-04-01,Patagonia,0,Nivel general,11429.5989
+2026-04-01,Patagonia,01,Alimentos y bebidas no alcohólicas,11680.3425
+2026-04-01,Patagonia,01.1,Alimentos,11684.9513
+2026-04-01,Patagonia,01.1.1,Pan y cereales,10981.2466
+2026-04-01,Patagonia,01.1.2,Carnes y derivados,12469.2383
+2026-04-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",12435.3232
+2026-04-01,Patagonia,01.1.5,"Aceites, grasas y manteca",12741.9773
+2026-04-01,Patagonia,01.1.6,Frutas,11699.4605
+2026-04-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",9111.5918
+2026-04-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11307.8249
+2026-04-01,Patagonia,01.2,Bebidas no alcohólicas,11637.3916
+2026-04-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11025.3619
+2026-04-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11853.1031
+2026-04-01,Patagonia,02,Bebidas alcohólicas y tabaco,8123.3851
+2026-04-01,Patagonia,02.1,Bebidas alcohólicas,8596.4913
+2026-04-01,Patagonia,02.2,Tabaco,7808.6255
+2026-05-01,Cuyo,0,Nivel general,11750.0933
+2026-05-01,Cuyo,01,Alimentos y bebidas no alcohólicas,12629.4598
+2026-05-01,Cuyo,01.1,Alimentos,12802.3273
+2026-05-01,Cuyo,01.1.1,Pan y cereales,11128.1667
+2026-05-01,Cuyo,01.1.2,Carnes y derivados,14583.8722
+2026-05-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",11691.268
+2026-05-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14320.081
+2026-05-01,Cuyo,01.1.6,Frutas,10837.1468
+2026-05-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",12221.0895
+2026-05-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11377.9622
+2026-05-01,Cuyo,01.2,Bebidas no alcohólicas,11136.4107
+2026-05-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11522.2547
+2026-05-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11024.3914
+2026-05-01,Cuyo,02,Bebidas alcohólicas y tabaco,7603.4808
+2026-05-01,Cuyo,02.1,Bebidas alcohólicas,7623.4522
+2026-05-01,Cuyo,02.2,Tabaco,7590.2523
+2026-05-01,GBA,0,Nivel general,11594.5499
+2026-05-01,GBA,01,Alimentos y bebidas no alcohólicas,12553.1986
+2026-05-01,GBA,01.1,Alimentos,12831.5786
+2026-05-01,GBA,01.1.1,Pan y cereales,11616.6794
+2026-05-01,GBA,01.1.2,Carnes y derivados,14591.9922
+2026-05-01,GBA,01.1.4,"Leche, productos lácteos y huevos",12815.591
+2026-05-01,GBA,01.1.5,"Aceites, grasas y manteca",13144.7758
+2026-05-01,GBA,01.1.6,Frutas,10720.0936
+2026-05-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",11788.3395
+2026-05-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11343.0479
+2026-05-01,GBA,01.2,Bebidas no alcohólicas,10730.2093
+2026-05-01,GBA,01.2.1,"Café, té, yerba y cacao",11515.5161
+2026-05-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10509.994
+2026-05-01,GBA,02,Bebidas alcohólicas y tabaco,8109.709
+2026-05-01,GBA,02.1,Bebidas alcohólicas,8811.2914
+2026-05-01,GBA,02.2,Tabaco,7571.6424
+2026-05-01,Noreste,0,Nivel general,11725.5958
+2026-05-01,Noreste,01,Alimentos y bebidas no alcohólicas,12360.9929
+2026-05-01,Noreste,01.1,Alimentos,12626.0108
+2026-05-01,Noreste,01.1.1,Pan y cereales,9333.4611
+2026-05-01,Noreste,01.1.2,Carnes y derivados,15314.736
+2026-05-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",11676.0344
+2026-05-01,Noreste,01.1.5,"Aceites, grasas y manteca",14024.5318
+2026-05-01,Noreste,01.1.6,Frutas,10892.2972
+2026-05-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",11034.7791
+2026-05-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",10918.8793
+2026-05-01,Noreste,01.2,Bebidas no alcohólicas,10053.2255
+2026-05-01,Noreste,01.2.1,"Café, té, yerba y cacao",9164.5448
+2026-05-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10358.3422
+2026-05-01,Noreste,02,Bebidas alcohólicas y tabaco,8143.7867
+2026-05-01,Noreste,02.1,Bebidas alcohólicas,8703.5902
+2026-05-01,Noreste,02.2,Tabaco,7431.7132
+2026-05-01,Noroeste,0,Nivel general,11747.5318
+2026-05-01,Noroeste,01,Alimentos y bebidas no alcohólicas,12201.5999
+2026-05-01,Noroeste,01.1,Alimentos,12546.0216
+2026-05-01,Noroeste,01.1.1,Pan y cereales,10567.8193
+2026-05-01,Noroeste,01.1.2,Carnes y derivados,14714.4377
+2026-05-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",10857.0573
+2026-05-01,Noroeste,01.1.5,"Aceites, grasas y manteca",14342.4101
+2026-05-01,Noroeste,01.1.6,Frutas,10404.7388
+2026-05-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",11630.6005
+2026-05-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11064.7083
+2026-05-01,Noroeste,01.2,Bebidas no alcohólicas,9806.1415
+2026-05-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10441.5645
+2026-05-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9697.7593
+2026-05-01,Noroeste,02,Bebidas alcohólicas y tabaco,7644.8665
+2026-05-01,Noroeste,02.1,Bebidas alcohólicas,7740.8984
+2026-05-01,Noroeste,02.2,Tabaco,7569.9586
+2026-05-01,Pampeana,0,Nivel general,11556.8543
+2026-05-01,Pampeana,01,Alimentos y bebidas no alcohólicas,12553.8903
+2026-05-01,Pampeana,01.1,Alimentos,12721.2837
+2026-05-01,Pampeana,01.1.1,Pan y cereales,11440.616
+2026-05-01,Pampeana,01.1.2,Carnes y derivados,14663.9282
+2026-05-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",11757.7224
+2026-05-01,Pampeana,01.1.5,"Aceites, grasas y manteca",12813.1227
+2026-05-01,Pampeana,01.1.6,Frutas,10803.6905
+2026-05-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",11275.7148
+2026-05-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11775.4232
+2026-05-01,Pampeana,01.2,Bebidas no alcohólicas,11078.9917
+2026-05-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10816.4195
+2026-05-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11182.271
+2026-05-01,Pampeana,02,Bebidas alcohólicas y tabaco,8047.9489
+2026-05-01,Pampeana,02.1,Bebidas alcohólicas,8286.8825
+2026-05-01,Pampeana,02.2,Tabaco,7834.612
+2026-05-01,Patagonia,0,Nivel general,11622.7473
+2026-05-01,Patagonia,01,Alimentos y bebidas no alcohólicas,11919.3286
+2026-05-01,Patagonia,01.1,Alimentos,11920.4963
+2026-05-01,Patagonia,01.1.1,Pan y cereales,11202.6792
+2026-05-01,Patagonia,01.1.2,Carnes y derivados,12565.3636
+2026-05-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",12776.2147
+2026-05-01,Patagonia,01.1.5,"Aceites, grasas y manteca",13034.8994
+2026-05-01,Patagonia,01.1.6,Frutas,11303.0522
+2026-05-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",9955.2927
+2026-05-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11550.6839
+2026-05-01,Patagonia,01.2,Bebidas no alcohólicas,11908.4467
+2026-05-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11184.4193
+2026-05-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12163.6322
+2026-05-01,Patagonia,02,Bebidas alcohólicas y tabaco,8162.5708
+2026-05-01,Patagonia,02.1,Bebidas alcohólicas,8694.4511
+2026-05-01,Patagonia,02.2,Tabaco,7808.7085
+2026-06-01,Cuyo,0,Nivel general,11937.3726
+2026-06-01,Cuyo,01,Alimentos y bebidas no alcohólicas,12835.4994
+2026-06-01,Cuyo,01.1,Alimentos,13013.1855
+2026-06-01,Cuyo,01.1.1,Pan y cereales,11385.275
+2026-06-01,Cuyo,01.1.2,Carnes y derivados,14488.0638
+2026-06-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",11664.2256
+2026-06-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14389.0278
+2026-06-01,Cuyo,01.1.6,Frutas,10371.5591
+2026-06-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",14192.9732
+2026-06-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11474.6936
+2026-06-01,Cuyo,01.2,Bebidas no alcohólicas,11300.8325
+2026-06-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11573.7487
+2026-06-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11221.5987
+2026-06-01,Cuyo,02,Bebidas alcohólicas y tabaco,7798.519
+2026-06-01,Cuyo,02.1,Bebidas alcohólicas,7728.2855
+2026-06-01,Cuyo,02.2,Tabaco,7845.0396
+2026-06-01,GBA,0,Nivel general,11810.9464
+2026-06-01,GBA,01,Alimentos y bebidas no alcohólicas,12707.5794
+2026-06-01,GBA,01.1,Alimentos,12997.3933
+2026-06-01,GBA,01.1.1,Pan y cereales,11900.4541
+2026-06-01,GBA,01.1.2,Carnes y derivados,14607.0375
+2026-06-01,GBA,01.1.4,"Leche, productos lácteos y huevos",12861.9372
+2026-06-01,GBA,01.1.5,"Aceites, grasas y manteca",13237.958
+2026-06-01,GBA,01.1.6,Frutas,10436.2979
+2026-06-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",12772.4323
+2026-06-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11404.538
+2026-06-01,GBA,01.2,Bebidas no alcohólicas,10809.7144
+2026-06-01,GBA,01.2.1,"Café, té, yerba y cacao",11457.4872
+2026-06-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10628.0663
+2026-06-01,GBA,02,Bebidas alcohólicas y tabaco,8273.3671
+2026-06-01,GBA,02.1,Bebidas alcohólicas,8843.8025
+2026-06-01,GBA,02.2,Tabaco,7835.8815
+2026-06-01,Noreste,0,Nivel general,11951.8421
+2026-06-01,Noreste,01,Alimentos y bebidas no alcohólicas,12550.0614
+2026-06-01,Noreste,01.1,Alimentos,12819.6894
+2026-06-01,Noreste,01.1.1,Pan y cereales,9543.2117
+2026-06-01,Noreste,01.1.2,Carnes y derivados,15449.2873
+2026-06-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",11920.7528
+2026-06-01,Noreste,01.1.5,"Aceites, grasas y manteca",14347.3028
+2026-06-01,Noreste,01.1.6,Frutas,10509.0565
+2026-06-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",11553.8958
+2026-06-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11121.0623
+2026-06-01,Noreste,01.2,Bebidas no alcohólicas,10202.1491
+2026-06-01,Noreste,01.2.1,"Café, té, yerba y cacao",9336.2624
+2026-06-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10499.4398
+2026-06-01,Noreste,02,Bebidas alcohólicas y tabaco,8337.1402
+2026-06-01,Noreste,02.1,Bebidas alcohólicas,8846.6579
+2026-06-01,Noreste,02.2,Tabaco,7689.0305
+2026-06-01,Noroeste,0,Nivel general,11943.1627
+2026-06-01,Noroeste,01,Alimentos y bebidas no alcohólicas,12357.8646
+2026-06-01,Noroeste,01.1,Alimentos,12710.094
+2026-06-01,Noroeste,01.1.1,Pan y cereales,10871.3733
+2026-06-01,Noroeste,01.1.2,Carnes y derivados,14738.6591
+2026-06-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11042.771
+2026-06-01,Noroeste,01.1.5,"Aceites, grasas y manteca",14644.9749
+2026-06-01,Noroeste,01.1.6,Frutas,10228.5182
+2026-06-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",12072.5928
+2026-06-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11313.4554
+2026-06-01,Noroeste,01.2,Bebidas no alcohólicas,9908.1035
+2026-06-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10630.4953
+2026-06-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9784.8873
+2026-06-01,Noroeste,02,Bebidas alcohólicas y tabaco,7809.1636
+2026-06-01,Noroeste,02.1,Bebidas alcohólicas,7776.3777
+2026-06-01,Noroeste,02.2,Tabaco,7834.7377
+2026-06-01,Pampeana,0,Nivel general,11792.013
+2026-06-01,Pampeana,01,Alimentos y bebidas no alcohólicas,12719.2176
+2026-06-01,Pampeana,01.1,Alimentos,12885.7464
+2026-06-01,Pampeana,01.1.1,Pan y cereales,11715.1892
+2026-06-01,Pampeana,01.1.2,Carnes y derivados,14657.8178
+2026-06-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",11979.9505
+2026-06-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13038.8295
+2026-06-01,Pampeana,01.1.6,Frutas,10466.1909
+2026-06-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",11935.7445
+2026-06-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12002.4767
+2026-06-01,Pampeana,01.2,Bebidas no alcohólicas,11251.9372
+2026-06-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10916.8667
+2026-06-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11383.7328
+2026-06-01,Pampeana,02,Bebidas alcohólicas y tabaco,8214.5704
+2026-06-01,Pampeana,02.1,Bebidas alcohólicas,8318.8411
+2026-06-01,Pampeana,02.2,Tabaco,8121.4701
+2026-06-01,Patagonia,0,Nivel general,11811.1393
+2026-06-01,Patagonia,01,Alimentos y bebidas no alcohólicas,12073.5134
+2026-06-01,Patagonia,01.1,Alimentos,12059.0234
+2026-06-01,Patagonia,01.1.1,Pan y cereales,11364.6828
+2026-06-01,Patagonia,01.1.2,Carnes y derivados,12567.1555
+2026-06-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",12906.5891
+2026-06-01,Patagonia,01.1.5,"Aceites, grasas y manteca",13388.6401
+2026-06-01,Patagonia,01.1.6,Frutas,10741.3495
+2026-06-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",10891.6038
+2026-06-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11769.8778
+2026-06-01,Patagonia,01.2,Bebidas no alcohólicas,12208.5522
+2026-06-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11502.0494
+2026-06-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12457.561
+2026-06-01,Patagonia,02,Bebidas alcohólicas y tabaco,8341.9599
+2026-06-01,Patagonia,02.1,Bebidas alcohólicas,8729.8754
+2026-06-01,Patagonia,02.2,Tabaco,8083.8782
+2026-07-01,Cuyo,0,Nivel general,12160.2347
+2026-07-01,Cuyo,01,Alimentos y bebidas no alcohólicas,12978.6132
+2026-07-01,Cuyo,01.1,Alimentos,13157.9105
+2026-07-01,Cuyo,01.1.1,Pan y cereales,11592.1193
+2026-07-01,Cuyo,01.1.2,Carnes y derivados,14447.268
+2026-07-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",11938.5625
+2026-07-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14395.9046
+2026-07-01,Cuyo,01.1.6,Frutas,10204.5443
+2026-07-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",14811.8163
+2026-07-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11664.4086
+2026-07-01,Cuyo,01.2,Bebidas no alcohólicas,11430.0302
+2026-07-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11272.8835
+2026-07-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11475.6534
+2026-07-01,Cuyo,02,Bebidas alcohólicas y tabaco,7933.288
+2026-07-01,Cuyo,02.1,Bebidas alcohólicas,7835.1716
+2026-07-01,Cuyo,02.2,Tabaco,7998.2774
+2026-07-01,GBA,0,Nivel general,12078.7372
+2026-07-01,GBA,01,Alimentos y bebidas no alcohólicas,13015.3992
+2026-07-01,GBA,01.1,Alimentos,13319.6267
+2026-07-01,GBA,01.1.1,Pan y cereales,12105.0637
+2026-07-01,GBA,01.1.2,Carnes y derivados,14604.0203
+2026-07-01,GBA,01.1.4,"Leche, productos lácteos y huevos",13303.2022
+2026-07-01,GBA,01.1.5,"Aceites, grasas y manteca",13585.6607
+2026-07-01,GBA,01.1.6,Frutas,11212.4965
+2026-07-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",13917.0763
+2026-07-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11649.2751
+2026-07-01,GBA,01.2,Bebidas no alcohólicas,11023.1466
+2026-07-01,GBA,01.2.1,"Café, té, yerba y cacao",11454.4159
+2026-07-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10902.2102
+2026-07-01,GBA,02,Bebidas alcohólicas y tabaco,8400.0931
+2026-07-01,GBA,02.1,Bebidas alcohólicas,8967.5225
+2026-07-01,GBA,02.2,Tabaco,7964.9129
+2026-07-01,Noreste,0,Nivel general,12190.8218
+2026-07-01,Noreste,01,Alimentos y bebidas no alcohólicas,12739.7054
+2026-07-01,Noreste,01.1,Alimentos,13013.4281
+2026-07-01,Noreste,01.1.1,Pan y cereales,9727.9731
+2026-07-01,Noreste,01.1.2,Carnes y derivados,15478.8395
+2026-07-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",12123.3406
+2026-07-01,Noreste,01.1.5,"Aceites, grasas y manteca",14594.1081
+2026-07-01,Noreste,01.1.6,Frutas,10647.5154
+2026-07-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",12331.3719
+2026-07-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11325.5535
+2026-07-01,Noreste,01.2,Bebidas no alcohólicas,10356.1364
+2026-07-01,Noreste,01.2.1,"Café, té, yerba y cacao",9411.2919
+2026-07-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10680.5362
+2026-07-01,Noreste,02,Bebidas alcohólicas y tabaco,8442.3238
+2026-07-01,Noreste,02.1,Bebidas alcohólicas,8932.9475
+2026-07-01,Noreste,02.2,Tabaco,7818.2474
+2026-07-01,Noroeste,0,Nivel general,12181.1952
+2026-07-01,Noroeste,01,Alimentos y bebidas no alcohólicas,12578.6423
+2026-07-01,Noroeste,01.1,Alimentos,12942.1771
+2026-07-01,Noroeste,01.1.1,Pan y cereales,11055.9342
+2026-07-01,Noroeste,01.1.2,Carnes y derivados,14795.2422
+2026-07-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11261.5447
+2026-07-01,Noroeste,01.1.5,"Aceites, grasas y manteca",14852.7756
+2026-07-01,Noroeste,01.1.6,Frutas,10508.8669
+2026-07-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",13049.2547
+2026-07-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11470.4742
+2026-07-01,Noroeste,01.2,Bebidas no alcohólicas,10050.252
+2026-07-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10565.1777
+2026-07-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",9962.4227
+2026-07-01,Noroeste,02,Bebidas alcohólicas y tabaco,7911.8656
+2026-07-01,Noroeste,02.1,Bebidas alcohólicas,7845.3131
+2026-07-01,Noroeste,02.2,Tabaco,7963.7787
+2026-07-01,Pampeana,0,Nivel general,12027.5347
+2026-07-01,Pampeana,01,Alimentos y bebidas no alcohólicas,12930.4533
+2026-07-01,Pampeana,01.1,Alimentos,13097.5219
+2026-07-01,Pampeana,01.1.1,Pan y cereales,11959.4921
+2026-07-01,Pampeana,01.1.2,Carnes y derivados,14701.7625
+2026-07-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",12183.5668
+2026-07-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13314.2414
+2026-07-01,Pampeana,01.1.6,Frutas,10642.1839
+2026-07-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",12695.7967
+2026-07-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12123.728
+2026-07-01,Pampeana,01.2,Bebidas no alcohólicas,11458.4168
+2026-07-01,Pampeana,01.2.1,"Café, té, yerba y cacao",10929.2082
+2026-07-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11666.574
+2026-07-01,Pampeana,02,Bebidas alcohólicas y tabaco,8339.4027
+2026-07-01,Pampeana,02.1,Bebidas alcohólicas,8431.6539
+2026-07-01,Pampeana,02.2,Tabaco,8257.0343
+2026-07-01,Patagonia,0,Nivel general,12051.1073
+2026-07-01,Patagonia,01,Alimentos y bebidas no alcohólicas,12275.6711
+2026-07-01,Patagonia,01.1,Alimentos,12260.3423
+2026-07-01,Patagonia,01.1.1,Pan y cereales,11463.976
+2026-07-01,Patagonia,01.1.2,Carnes y derivados,12660.4937
+2026-07-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",13089.704
+2026-07-01,Patagonia,01.1.5,"Aceites, grasas y manteca",13693.3315
+2026-07-01,Patagonia,01.1.6,Frutas,10723.7136
+2026-07-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",11793.1643
+2026-07-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11966.5491
+2026-07-01,Patagonia,01.2,Bebidas no alcohólicas,12418.5269
+2026-07-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11404.5532
+2026-07-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12775.9046
+2026-07-01,Patagonia,02,Bebidas alcohólicas y tabaco,8469.3701
+2026-07-01,Patagonia,02.1,Bebidas alcohólicas,8846.7707
+2026-07-01,Patagonia,02.2,Tabaco,8218.2838
+2026-08-01,Cuyo,0,Nivel general,12360.9149
+2026-08-01,Cuyo,01,Alimentos y bebidas no alcohólicas,13219.0007
+2026-08-01,Cuyo,01.1,Alimentos,13402.2957
+2026-08-01,Cuyo,01.1.1,Pan y cereales,11785.6614
+2026-08-01,Cuyo,01.1.2,Carnes y derivados,14439.4941
+2026-08-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",12173.5314
+2026-08-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14675.2853
+2026-08-01,Cuyo,01.1.6,Frutas,11613.9628
+2026-08-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",15631.436
+2026-08-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11901.6473
+2026-08-01,Cuyo,01.2,Bebidas no alcohólicas,11635.8892
+2026-08-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11233.4365
+2026-08-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11752.7304
+2026-08-01,Cuyo,02,Bebidas alcohólicas y tabaco,8082.4264
+2026-08-01,Cuyo,02.1,Bebidas alcohólicas,7873.1296
+2026-08-01,Cuyo,02.2,Tabaco,8221.0585
+2026-08-01,GBA,0,Nivel general,12276.812
+2026-08-01,GBA,01,Alimentos y bebidas no alcohólicas,13199.7267
+2026-08-01,GBA,01.1,Alimentos,13493.2489
+2026-08-01,GBA,01.1.1,Pan y cereales,12392.6799
+2026-08-01,GBA,01.1.2,Carnes y derivados,14637.8807
+2026-08-01,GBA,01.1.4,"Leche, productos lácteos y huevos",13427.8725
+2026-08-01,GBA,01.1.5,"Aceites, grasas y manteca",13887.8612
+2026-08-01,GBA,01.1.6,Frutas,11984.3869
+2026-08-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",13971.5977
+2026-08-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11825.8985
+2026-08-01,GBA,01.2,Bebidas no alcohólicas,11277.578
+2026-08-01,GBA,01.2.1,"Café, té, yerba y cacao",11550.0999
+2026-08-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11201.1576
+2026-08-01,GBA,02,Bebidas alcohólicas y tabaco,8588.3212
+2026-08-01,GBA,02.1,Bebidas alcohólicas,9101.2761
+2026-08-01,GBA,02.2,Tabaco,8194.9194
+2026-08-01,Noreste,0,Nivel general,12404.6845
+2026-08-01,Noreste,01,Alimentos y bebidas no alcohólicas,13025.3565
+2026-08-01,Noreste,01.1,Alimentos,13322.0624
+2026-08-01,Noreste,01.1.1,Pan y cereales,9898.3031
+2026-08-01,Noreste,01.1.2,Carnes y derivados,15525.445
+2026-08-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",12281.8984
+2026-08-01,Noreste,01.1.5,"Aceites, grasas y manteca",14805.5897
+2026-08-01,Noreste,01.1.6,Frutas,11245.0698
+2026-08-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",14045.1993
+2026-08-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11546.8232
+2026-08-01,Noreste,01.2,Bebidas no alcohólicas,10441.6503
+2026-08-01,Noreste,01.2.1,"Café, té, yerba y cacao",9506.0493
+2026-08-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10762.8765
+2026-08-01,Noreste,02,Bebidas alcohólicas y tabaco,8561.8112
+2026-08-01,Noreste,02.1,Bebidas alcohólicas,8969.6425
+2026-08-01,Noreste,02.2,Tabaco,8043.0473
+2026-08-01,Noroeste,0,Nivel general,12397.9365
+2026-08-01,Noroeste,01,Alimentos y bebidas no alcohólicas,12828.2786
+2026-08-01,Noroeste,01.1,Alimentos,13193.3884
+2026-08-01,Noroeste,01.1.1,Pan y cereales,11188.5391
+2026-08-01,Noroeste,01.1.2,Carnes y derivados,14819.9421
+2026-08-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11432.2086
+2026-08-01,Noroeste,01.1.5,"Aceites, grasas y manteca",15227.3483
+2026-08-01,Noroeste,01.1.6,Frutas,10716.1749
+2026-08-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",14339.6927
+2026-08-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11751.1406
+2026-08-01,Noroeste,01.2,Bebidas no alcohólicas,10288.9342
+2026-08-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10757.6496
+2026-08-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10208.9868
+2026-08-01,Noroeste,02,Bebidas alcohólicas y tabaco,8101.0254
+2026-08-01,Noroeste,02.1,Bebidas alcohólicas,7979.2361
+2026-08-01,Noroeste,02.2,Tabaco,8196.025
+2026-08-01,Pampeana,0,Nivel general,12223.9951
+2026-08-01,Pampeana,01,Alimentos y bebidas no alcohólicas,13153.6122
+2026-08-01,Pampeana,01.1,Alimentos,13333.3411
+2026-08-01,Pampeana,01.1.1,Pan y cereales,12139.4536
+2026-08-01,Pampeana,01.1.2,Carnes y derivados,14750.349
+2026-08-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",12401.6345
+2026-08-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13542.2797
+2026-08-01,Pampeana,01.1.6,Frutas,11555.0268
+2026-08-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",13251.6251
+2026-08-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12432.6831
+2026-08-01,Pampeana,01.2,Bebidas no alcohólicas,11570.0255
+2026-08-01,Pampeana,01.2.1,"Café, té, yerba y cacao",11058.6658
+2026-08-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11771.1621
+2026-08-01,Pampeana,02,Bebidas alcohólicas y tabaco,8507.8883
+2026-08-01,Pampeana,02.1,Bebidas alcohólicas,8508.1908
+2026-08-01,Pampeana,02.2,Tabaco,8507.6181
+2026-08-01,Patagonia,0,Nivel general,12265.2749
+2026-08-01,Patagonia,01,Alimentos y bebidas no alcohólicas,12548.9139
+2026-08-01,Patagonia,01.1,Alimentos,12534.6189
+2026-08-01,Patagonia,01.1.1,Pan y cereales,11631.3112
+2026-08-01,Patagonia,01.1.2,Carnes y derivados,12767.7488
+2026-08-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",13349.2944
+2026-08-01,Patagonia,01.1.5,"Aceites, grasas y manteca",13849.4997
+2026-08-01,Patagonia,01.1.6,Frutas,11420.2074
+2026-08-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",12741.7152
+2026-08-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12244.5632
+2026-08-01,Patagonia,01.2,Bebidas no alcohólicas,12682.1348
+2026-08-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11518.6939
+2026-08-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",13092.1927
+2026-08-01,Patagonia,02,Bebidas alcohólicas y tabaco,8659.6277
+2026-08-01,Patagonia,02.1,Bebidas alcohólicas,8961.5554
+2026-08-01,Patagonia,02.2,Tabaco,8458.754
+2026-09-01,Cuyo,0,Nivel general,12591.9359
+2026-09-01,Cuyo,01,Alimentos y bebidas no alcohólicas,13447.5743
+2026-09-01,Cuyo,01.1,Alimentos,13632.983
+2026-09-01,Cuyo,01.1.1,Pan y cereales,12044.1613
+2026-09-01,Cuyo,01.1.2,Carnes y derivados,14459.1108
+2026-09-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",12174.3161
+2026-09-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14910.5762
+2026-09-01,Cuyo,01.1.6,Frutas,11519.3249
+2026-09-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",17005.7858
+2026-09-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12202.5868
+2026-09-01,Cuyo,01.2,Bebidas no alcohólicas,11846.2077
+2026-09-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11275.4862
+2026-09-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12011.9011
+2026-09-01,Cuyo,02,Bebidas alcohólicas y tabaco,8197.9665
+2026-09-01,Cuyo,02.1,Bebidas alcohólicas,7912.765
+2026-09-01,Cuyo,02.2,Tabaco,8386.8755
+2026-09-01,GBA,0,Nivel general,12523.1733
+2026-09-01,GBA,01,Alimentos y bebidas no alcohólicas,13494.1371
+2026-09-01,GBA,01.1,Alimentos,13808.4733
+2026-09-01,GBA,01.1.1,Pan y cereales,12604.4997
+2026-09-01,GBA,01.1.2,Carnes y derivados,14796.7615
+2026-09-01,GBA,01.1.4,"Leche, productos lácteos y huevos",13559.4741
+2026-09-01,GBA,01.1.5,"Aceites, grasas y manteca",14043.5833
+2026-09-01,GBA,01.1.6,Frutas,11700.7538
+2026-09-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",15713.5884
+2026-09-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12159.4999
+2026-09-01,GBA,01.2,Bebidas no alcohólicas,11435.6863
+2026-09-01,GBA,01.2.1,"Café, té, yerba y cacao",11833.9947
+2026-09-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11323.9929
+2026-09-01,GBA,02,Bebidas alcohólicas y tabaco,8718.5476
+2026-09-01,GBA,02.1,Bebidas alcohólicas,9217.3358
+2026-09-01,GBA,02.2,Tabaco,8336.0105
+2026-09-01,Noreste,0,Nivel general,12615.4271
+2026-09-01,Noreste,01,Alimentos y bebidas no alcohólicas,13180.4666
+2026-09-01,Noreste,01.1,Alimentos,13491.1856
+2026-09-01,Noreste,01.1.1,Pan y cereales,10077.0805
+2026-09-01,Noreste,01.1.2,Carnes y derivados,15591.6369
+2026-09-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",12397.0579
+2026-09-01,Noreste,01.1.5,"Aceites, grasas y manteca",15072.6938
+2026-09-01,Noreste,01.1.6,Frutas,11462.3211
+2026-09-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",14488.2297
+2026-09-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11780.0587
+2026-09-01,Noreste,01.2,Bebidas no alcohólicas,10474.7345
+2026-09-01,Noreste,01.2.1,"Café, té, yerba y cacao",9645.8809
+2026-09-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10759.3104
+2026-09-01,Noreste,02,Bebidas alcohólicas y tabaco,8648.3138
+2026-09-01,Noreste,02.1,Bebidas alcohólicas,9015.512
+2026-09-01,Noreste,02.2,Tabaco,8181.2354
+2026-09-01,Noroeste,0,Nivel general,12631.4816
+2026-09-01,Noroeste,01,Alimentos y bebidas no alcohólicas,13004.1721
+2026-09-01,Noroeste,01.1,Alimentos,13374.3378
+2026-09-01,Noroeste,01.1.1,Pan y cereales,11414.3326
+2026-09-01,Noroeste,01.1.2,Carnes y derivados,14866.7176
+2026-09-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11521.9897
+2026-09-01,Noroeste,01.1.5,"Aceites, grasas y manteca",15473.2425
+2026-09-01,Noroeste,01.1.6,Frutas,10824.9918
+2026-09-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",14971.2036
+2026-09-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12005.6185
+2026-09-01,Noroeste,01.2,Bebidas no alcohólicas,10429.6636
+2026-09-01,Noroeste,01.2.1,"Café, té, yerba y cacao",10902.5185
+2026-09-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10349.0101
+2026-09-01,Noroeste,02,Bebidas alcohólicas y tabaco,8194.0523
+2026-09-01,Noroeste,02.1,Bebidas alcohólicas,8012.1513
+2026-09-01,Noroeste,02.2,Tabaco,8335.9408
+2026-09-01,Pampeana,0,Nivel general,12463.7838
+2026-09-01,Pampeana,01,Alimentos y bebidas no alcohólicas,13419.2099
+2026-09-01,Pampeana,01.1,Alimentos,13603.0106
+2026-09-01,Pampeana,01.1.1,Pan y cereales,12382.7276
+2026-09-01,Pampeana,01.1.2,Carnes y derivados,14841.9027
+2026-09-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",12578.0905
+2026-09-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13654.7809
+2026-09-01,Pampeana,01.1.6,Frutas,11700.9291
+2026-09-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",14415.4491
+2026-09-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12618.3134
+2026-09-01,Pampeana,01.2,Bebidas no alcohólicas,11799.748
+2026-09-01,Pampeana,01.2.1,"Café, té, yerba y cacao",11180.8369
+2026-09-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12043.1886
+2026-09-01,Pampeana,02,Bebidas alcohólicas y tabaco,8622.5587
+2026-09-01,Pampeana,02.1,Bebidas alcohólicas,8585.2519
+2026-09-01,Pampeana,02.2,Tabaco,8655.8688
+2026-09-01,Patagonia,0,Nivel general,12434.4545
+2026-09-01,Patagonia,01,Alimentos y bebidas no alcohólicas,12763.0497
+2026-09-01,Patagonia,01.1,Alimentos,12751.3994
+2026-09-01,Patagonia,01.1.1,Pan y cereales,11841.2502
+2026-09-01,Patagonia,01.1.2,Carnes y derivados,12899.0165
+2026-09-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",13390.8912
+2026-09-01,Patagonia,01.1.5,"Aceites, grasas y manteca",14054.283
+2026-09-01,Patagonia,01.1.6,Frutas,11785.112
+2026-09-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",13490.5285
+2026-09-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12435.9219
+2026-09-01,Patagonia,01.2,Bebidas no alcohólicas,12871.6237
+2026-09-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11636.6368
+2026-09-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",13306.8981
+2026-09-01,Patagonia,02,Bebidas alcohólicas y tabaco,8797.5399
+2026-09-01,Patagonia,02.1,Bebidas alcohólicas,9082.6379
+2026-09-01,Patagonia,02.2,Tabaco,8607.863
+2026-10-01,Cuyo,0,Nivel general,12882.1531
+2026-10-01,Cuyo,01,Alimentos y bebidas no alcohólicas,13794.9509
+2026-10-01,Cuyo,01.1,Alimentos,13988.5156
+2026-10-01,Cuyo,01.1.1,Pan y cereales,12196.813
+2026-10-01,Cuyo,01.1.2,Carnes y derivados,14467.0079
+2026-10-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",12338.1515
+2026-10-01,Cuyo,01.1.5,"Aceites, grasas y manteca",14864.8581
+2026-10-01,Cuyo,01.1.6,Frutas,11577.9698
+2026-10-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",19477.4209
+2026-10-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12389.783
+2026-10-01,Cuyo,01.2,Bebidas no alcohólicas,12123.1413
+2026-10-01,Cuyo,01.2.1,"Café, té, yerba y cacao",11806.8682
+2026-10-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12214.9625
+2026-10-01,Cuyo,02,Bebidas alcohólicas y tabaco,8227.8116
+2026-10-01,Cuyo,02.1,Bebidas alcohólicas,7987.5243
+2026-10-01,Cuyo,02.2,Tabaco,8386.9708
+2026-10-01,GBA,0,Nivel general,12771.0894
+2026-10-01,GBA,01,Alimentos y bebidas no alcohólicas,13745.8403
+2026-10-01,GBA,01.1,Alimentos,14061.0142
+2026-10-01,GBA,01.1.1,Pan y cereales,12876.1945
+2026-10-01,GBA,01.1.2,Carnes y derivados,14787.1638
+2026-10-01,GBA,01.1.4,"Leche, productos lácteos y huevos",13718.3005
+2026-10-01,GBA,01.1.5,"Aceites, grasas y manteca",14295.2457
+2026-10-01,GBA,01.1.6,Frutas,11543.8243
+2026-10-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",17235.9985
+2026-10-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12309.5282
+2026-10-01,GBA,01.2,Bebidas no alcohólicas,11681.9038
+2026-10-01,GBA,01.2.1,"Café, té, yerba y cacao",12366.2513
+2026-10-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11489.9995
+2026-10-01,GBA,02,Bebidas alcohólicas y tabaco,8793.3369
+2026-10-01,GBA,02.1,Bebidas alcohólicas,9389.5199
+2026-10-01,GBA,02.2,Tabaco,8336.1047
+2026-10-01,Noreste,0,Nivel general,12799.8309
+2026-10-01,Noreste,01,Alimentos y bebidas no alcohólicas,13481.1066
+2026-10-01,Noreste,01.1,Alimentos,13811.8627
+2026-10-01,Noreste,01.1.1,Pan y cereales,10287.873
+2026-10-01,Noreste,01.1.2,Carnes y derivados,15639.3441
+2026-10-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",12547.046
+2026-10-01,Noreste,01.1.5,"Aceites, grasas y manteca",15148.0604
+2026-10-01,Noreste,01.1.6,Frutas,11560.5455
+2026-10-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",16389.1961
+2026-10-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",11985.178
+2026-10-01,Noreste,01.2,Bebidas no alcohólicas,10600.8926
+2026-10-01,Noreste,01.2.1,"Café, té, yerba y cacao",9837.959
+2026-10-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10862.8357
+2026-10-01,Noreste,02,Bebidas alcohólicas y tabaco,8728.9898
+2026-10-01,Noreste,02.1,Bebidas alcohólicas,9159.4673
+2026-10-01,Noreste,02.2,Tabaco,8181.4198
+2026-10-01,Noroeste,0,Nivel general,12841.1929
+2026-10-01,Noroeste,01,Alimentos y bebidas no alcohólicas,13236.5335
+2026-10-01,Noroeste,01.1,Alimentos,13627.9595
+2026-10-01,Noroeste,01.1.1,Pan y cereales,11600.8406
+2026-10-01,Noroeste,01.1.2,Carnes y derivados,14831.5165
+2026-10-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11725.6977
+2026-10-01,Noroeste,01.1.5,"Aceites, grasas y manteca",15617.2723
+2026-10-01,Noroeste,01.1.6,Frutas,11043.1695
+2026-10-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",16424.2339
+2026-10-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12321.9849
+2026-10-01,Noroeste,01.2,Bebidas no alcohólicas,10514.1593
+2026-10-01,Noroeste,01.2.1,"Café, té, yerba y cacao",11151.0814
+2026-10-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10405.5214
+2026-10-01,Noroeste,02,Bebidas alcohólicas y tabaco,8231.3105
+2026-10-01,Noroeste,02.1,Bebidas alcohólicas,8097.1164
+2026-10-01,Noroeste,02.2,Tabaco,8335.9863
+2026-10-01,Pampeana,0,Nivel general,12783.6887
+2026-10-01,Pampeana,01,Alimentos y bebidas no alcohólicas,13694.4053
+2026-10-01,Pampeana,01.1,Alimentos,13886.2753
+2026-10-01,Pampeana,01.1.1,Pan y cereales,12577.577
+2026-10-01,Pampeana,01.1.2,Carnes y derivados,14879.928
+2026-10-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",12672.6942
+2026-10-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13741.5602
+2026-10-01,Pampeana,01.1.6,Frutas,11991.1303
+2026-10-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",16023.9125
+2026-10-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12914.6921
+2026-10-01,Pampeana,01.2,Bebidas no alcohólicas,12003.845
+2026-10-01,Pampeana,01.2.1,"Café, té, yerba y cacao",11447.4385
+2026-10-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12222.7002
+2026-10-01,Pampeana,02,Bebidas alcohólicas y tabaco,8703.5937
+2026-10-01,Pampeana,02.1,Bebidas alcohólicas,8755.5338
+2026-10-01,Pampeana,02.2,Tabaco,8657.2179
+2026-10-01,Patagonia,0,Nivel general,12744.6152
+2026-10-01,Patagonia,01,Alimentos y bebidas no alcohólicas,12973.4248
+2026-10-01,Patagonia,01.1,Alimentos,12960.1243
+2026-10-01,Patagonia,01.1.1,Pan y cereales,12002.3636
+2026-10-01,Patagonia,01.1.2,Carnes y derivados,13000.9288
+2026-10-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",13462.5911
+2026-10-01,Patagonia,01.1.5,"Aceites, grasas y manteca",14055.1789
+2026-10-01,Patagonia,01.1.6,Frutas,11770.1983
+2026-10-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",14530.4771
+2026-10-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12546.0138
+2026-10-01,Patagonia,01.2,Bebidas no alcohólicas,13097.3783
+2026-10-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11865.3795
+2026-10-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",13531.5996
+2026-10-01,Patagonia,02,Bebidas alcohólicas y tabaco,8819.77
+2026-10-01,Patagonia,02.1,Bebidas alcohólicas,9138.264
+2026-10-01,Patagonia,02.2,Tabaco,8607.8747
+2026-11-01,Cuyo,0,Nivel general,13091.1246
+2026-11-01,Cuyo,01,Alimentos y bebidas no alcohólicas,13729.2699
+2026-11-01,Cuyo,01.1,Alimentos,13874.2857
+2026-11-01,Cuyo,01.1.1,Pan y cereales,12349.3905
+2026-11-01,Cuyo,01.1.2,Carnes y derivados,14490.723
+2026-11-01,Cuyo,01.1.4,"Leche, productos lácteos y huevos",12660.9681
+2026-11-01,Cuyo,01.1.5,"Aceites, grasas y manteca",15286.7037
+2026-11-01,Cuyo,01.1.6,Frutas,12000.6261
+2026-11-01,Cuyo,01.1.7,"Verduras, tubérculos y legumbres",17316.5767
+2026-11-01,Cuyo,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12479.1606
+2026-11-01,Cuyo,01.2,Bebidas no alcohólicas,12476.7748
+2026-11-01,Cuyo,01.2.1,"Café, té, yerba y cacao",12177.8033
+2026-11-01,Cuyo,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12563.5731
+2026-11-01,Cuyo,02,Bebidas alcohólicas y tabaco,8296.5309
+2026-11-01,Cuyo,02.1,Bebidas alcohólicas,8159.8513
+2026-11-01,Cuyo,02.2,Tabaco,8387.0634
+2026-11-01,GBA,0,Nivel general,12995.8494
+2026-11-01,GBA,01,Alimentos y bebidas no alcohólicas,13775.0457
+2026-11-01,GBA,01.1,Alimentos,14063.988
+2026-11-01,GBA,01.1.1,Pan y cereales,13074.8763
+2026-11-01,GBA,01.1.2,Carnes y derivados,14786.4399
+2026-11-01,GBA,01.1.4,"Leche, productos lácteos y huevos",14022.0497
+2026-11-01,GBA,01.1.5,"Aceites, grasas y manteca",14497.2193
+2026-11-01,GBA,01.1.6,Frutas,11875.8256
+2026-11-01,GBA,01.1.7,"Verduras, tubérculos y legumbres",16000.8362
+2026-11-01,GBA,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12516.1721
+2026-11-01,GBA,01.2,Bebidas no alcohólicas,11882.8881
+2026-11-01,GBA,01.2.1,"Café, té, yerba y cacao",12525.3856
+2026-11-01,GBA,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",11702.7193
+2026-11-01,GBA,02,Bebidas alcohólicas y tabaco,8856.2153
+2026-11-01,GBA,02.1,Bebidas alcohólicas,9534.2552
+2026-11-01,GBA,02.2,Tabaco,8336.2043
+2026-11-01,Noreste,0,Nivel general,12880.0822
+2026-11-01,Noreste,01,Alimentos y bebidas no alcohólicas,13333.8023
+2026-11-01,Noreste,01.1,Alimentos,13642.3133
+2026-11-01,Noreste,01.1.1,Pan y cereales,10369.8115
+2026-11-01,Noreste,01.1.2,Carnes y derivados,15636.141
+2026-11-01,Noreste,01.1.4,"Leche, productos lácteos y huevos",12668.9555
+2026-11-01,Noreste,01.1.5,"Aceites, grasas y manteca",15182.8278
+2026-11-01,Noreste,01.1.6,Frutas,11629.8178
+2026-11-01,Noreste,01.1.7,"Verduras, tubérculos y legumbres",14532.3562
+2026-11-01,Noreste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12085.2452
+2026-11-01,Noreste,01.2,Bebidas no alcohólicas,10647.2982
+2026-11-01,Noreste,01.2.1,"Café, té, yerba y cacao",9928.6939
+2026-11-01,Noreste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10894.0215
+2026-11-01,Noreste,02,Bebidas alcohólicas y tabaco,8774.8813
+2026-11-01,Noreste,02.1,Bebidas alcohólicas,9241.1537
+2026-11-01,Noreste,02.2,Tabaco,8181.7798
+2026-11-01,Noroeste,0,Nivel general,12921.2854
+2026-11-01,Noroeste,01,Alimentos y bebidas no alcohólicas,13145.7837
+2026-11-01,Noroeste,01.1,Alimentos,13501.995
+2026-11-01,Noroeste,01.1.1,Pan y cereales,11696.3556
+2026-11-01,Noroeste,01.1.2,Carnes y derivados,14832.3244
+2026-11-01,Noroeste,01.1.4,"Leche, productos lácteos y huevos",11919.8409
+2026-11-01,Noroeste,01.1.5,"Aceites, grasas y manteca",15788.5431
+2026-11-01,Noroeste,01.1.6,Frutas,11292.6125
+2026-11-01,Noroeste,01.1.7,"Verduras, tubérculos y legumbres",14806.0592
+2026-11-01,Noroeste,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12248.9524
+2026-11-01,Noroeste,01.2,Bebidas no alcohólicas,10668.3288
+2026-11-01,Noroeste,01.2.1,"Café, té, yerba y cacao",11282.3719
+2026-11-01,Noroeste,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",10563.5934
+2026-11-01,Noroeste,02,Bebidas alcohólicas y tabaco,8268.0911
+2026-11-01,Noroeste,02.1,Bebidas alcohólicas,8181.0328
+2026-11-01,Noroeste,02.2,Tabaco,8335.9994
+2026-11-01,Pampeana,0,Nivel general,12963.8374
+2026-11-01,Pampeana,01,Alimentos y bebidas no alcohólicas,13704.6675
+2026-11-01,Pampeana,01.1,Alimentos,13877.5498
+2026-11-01,Pampeana,01.1.1,Pan y cereales,12781.5473
+2026-11-01,Pampeana,01.1.2,Carnes y derivados,14921.5398
+2026-11-01,Pampeana,01.1.4,"Leche, productos lácteos y huevos",12839.9903
+2026-11-01,Pampeana,01.1.5,"Aceites, grasas y manteca",13919.6761
+2026-11-01,Pampeana,01.1.6,Frutas,12205.0346
+2026-11-01,Pampeana,01.1.7,"Verduras, tubérculos y legumbres",14954.1859
+2026-11-01,Pampeana,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",13089.4681
+2026-11-01,Pampeana,01.2,Bebidas no alcohólicas,12181.4066
+2026-11-01,Pampeana,01.2.1,"Café, té, yerba y cacao",11617.9692
+2026-11-01,Pampeana,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",12403.0273
+2026-11-01,Pampeana,02,Bebidas alcohólicas y tabaco,8749.1505
+2026-11-01,Pampeana,02.1,Bebidas alcohólicas,8851.8194
+2026-11-01,Pampeana,02.2,Tabaco,8657.4803
+2026-11-01,Patagonia,0,Nivel general,13019.5509
+2026-11-01,Patagonia,01,Alimentos y bebidas no alcohólicas,13195.0425
+2026-11-01,Patagonia,01.1,Alimentos,13183.299
+2026-11-01,Patagonia,01.1.1,Pan y cereales,12241.0503
+2026-11-01,Patagonia,01.1.2,Carnes y derivados,13152.0804
+2026-11-01,Patagonia,01.1.4,"Leche, productos lácteos y huevos",13708.6288
+2026-11-01,Patagonia,01.1.5,"Aceites, grasas y manteca",14220.1196
+2026-11-01,Patagonia,01.1.6,Frutas,12063.8768
+2026-11-01,Patagonia,01.1.7,"Verduras, tubérculos y legumbres",14981.4055
+2026-11-01,Patagonia,01.1.8,"Azúcar, dulces, chocolate, golosinas, etc.",12753.3536
+2026-11-01,Patagonia,01.2,Bebidas no alcohólicas,13304.4852
+2026-11-01,Patagonia,01.2.1,"Café, té, yerba y cacao",11965.2199
+2026-11-01,Patagonia,01.2.2,"Aguas minerales, bebidas gaseosas y jugos",13776.5129
+2026-11-01,Patagonia,02,Bebidas alcohólicas y tabaco,8905.7512
+2026-11-01,Patagonia,02.1,Bebidas alcohólicas,9353.5684
+2026-11-01,Patagonia,02.2,Tabaco,8607.8166

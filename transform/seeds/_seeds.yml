@@ -54,3 +54,47 @@ seeds:
           - accepted_values:
               arguments:
                 values: [GBA, Pampeana, Noroeste, Noreste, Cuyo, Patagonia]
+
+  - name: indec_cpi
+    description: >
+      Official CPI of each INDEC region (base December 2016 = 100), the benchmark of the
+      shelf price index (ADR 0002 §1). Taken from serie_ipc_aperturas.csv of the INDEC
+      (indec.gob.ar/ftp/cuadros/economia): general level plus divisions 01 and 02 (food
+      and drinks) from December 2025, with dates and decimal points instead of the
+      published YYYYMM and decimal commas. Refresh it when the INDEC publishes a month.
+    config:
+      column_types:
+        cpi_month: date
+        indec_region: varchar
+        coicop_code: varchar
+        coicop_description: varchar
+        index_value: decimal(18, 4)
+    data_tests:
+      - unique_combination:
+          name: indec_cpi_unique_key
+          arguments:
+            columns: [cpi_month, indec_region, coicop_code]
+    columns:
+      - name: cpi_month
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: indec_region
+        description: Same region names as province_regions.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [GBA, Pampeana, Noroeste, Noreste, Cuyo, Patagonia]
+      - name: coicop_code
+        description: >
+          INDEC opening - 0 is the general level, 01 a division, 01.1 a group and 01.1.1 a
+          class.
+        data_tests:
+          - not_null
+      - name: coicop_description
+        description: Name of the opening in Spanish.
+      - name: index_value
+        description: Index level, December 2016 = 100.
+        data_tests:
+          - not_null
