@@ -148,6 +148,8 @@ seeds:
         ean: varchar
         basket_item: varchar
         coicop_code: varchar
+        package_quantity: decimal(18, 4)
+        package_unit: varchar
         product_name: varchar
     columns:
       - name: ean
@@ -182,5 +184,72 @@ seeds:
                   - "01.2.1"
                   - "01.2.2"
                   - "02.1"
+      - name: package_quantity
+        description: >
+          Package size in package_unit when the basket was defined. Never overwrite it: a
+          new size goes in basket_package_changes, or the past would be repriced and the
+          shrinkflation lost.
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 10000
+      - name: package_unit
+        description: g, ml or unit (eggs, tea bags).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [g, ml, unit]
       - name: product_name
         description: Readable name in Spanish, for review and the dashboard.
+
+  - name: basket_package_changes
+    description: >
+      Package size changes of basket products, confirmed by hand after
+      assert_basket_package_sizes_are_current reports them. Empty until the first one.
+      The unit must be the one in basket_products. After adding a row, run
+      int_basket_monthly_prices with --full-refresh.
+    config:
+      column_types:
+        ean: varchar
+        valid_from: date
+        package_quantity: decimal(18, 4)
+        package_unit: varchar
+        notes: varchar
+    data_tests:
+      - unique_combination:
+          name: basket_package_changes_unique_key
+          arguments:
+            columns: [ean, valid_from]
+    columns:
+      - name: ean
+        description: Product EAN.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('basket_products')
+                field: ean
+      - name: valid_from
+        description: First day the new size was sold.
+        data_tests:
+          - not_null
+      - name: package_quantity
+        description: New package size in package_unit.
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 10000
+      - name: package_unit
+        description: g, ml or unit.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [g, ml, unit]
+      - name: notes
+        description: How the change was confirmed.
