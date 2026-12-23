@@ -14,14 +14,16 @@ silver and gold with dbt on DuckDB under `transform/` (ADR 0002).
 
 ```
 src/gondola/
-└── ingest/
-    ├── ckan.py        # Resource discovery through the CKAN package_show API
-    ├── download.py    # Streaming download with validation and retries
-    ├── convert.py     # Footer stripping + DuckDB COPY to Parquet
-    ├── storage.py     # _tmp/ staging and atomic rename into bronze
-    ├── metadata.py    # ingestion_runs table in SQLite
-    ├── pipeline.py    # Orchestration of a run: one outcome per day
-    └── __main__.py    # CLI: python -m gondola.ingest
+├── ingest/
+│   ├── ckan.py        # Resource discovery through the CKAN package_show API
+│   ├── download.py    # Streaming download with validation and retries
+│   ├── convert.py     # Footer stripping + DuckDB COPY to Parquet
+│   ├── storage.py     # _tmp/ staging and atomic rename into bronze
+│   ├── metadata.py    # ingestion_runs table in SQLite
+│   ├── pipeline.py    # Orchestration of a run: one outcome per day
+│   └── __main__.py    # CLI: python -m gondola.ingest
+└── publish/           # Export of the dashboard tables and upload to a GitHub release
+dashboard/             # Public Streamlit app; reads the files of the dashboard-data release
 tests/                 # pytest, no network access
 transform/             # dbt project (dbt-duckdb); run dbt from this folder
 ├── models/staging/    # Typed views over bronze and ingestion_runs
@@ -45,6 +47,10 @@ uv run pytest                    # Full test suite with coverage (fails under 90
 uv run pytest tests/test_download.py::test_name   # Single test
 cd transform && uv run dbt build # Build dbt models and run data tests (reads ../data)
 ```
+
+After a build, `uv run python -m gondola.publish` updates the public dashboard. Its
+dependencies are the `dashboard` group: after changing it, regenerate the file the deployed
+app installs with `uv export --only-group dashboard --no-hashes --no-annotate -o dashboard/requirements.txt`.
 
 dbt models over the price history must work one day at a time (microbatch or a date
 filter): a query over the whole history (~14 M rows per day) runs out of memory.

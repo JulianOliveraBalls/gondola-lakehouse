@@ -10,7 +10,7 @@ so history exists only if the pipeline ingests every day.
 
 > **Status:** ingestion, silver and gold run on real data, with CI on every pull request. A daily index of
 > the basket runs since 2026-12-15. The monthly one starts in January 2027, the first complete month, so its first
-> change comparable with the CPI is February's. Next: a public Streamlit dashboard. See the [roadmap](#roadmap).
+> change comparable with the CPI is February's. A Streamlit dashboard shows both. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -33,7 +33,8 @@ flowchart LR
         gold[("Gold<br/>price index vs CPI")]
     end
 
-    dashboard["Dashboard<br/>Streamlit (planned)"]
+    release[("GitHub release<br/>small Parquet files")]
+    dashboard["Dashboard<br/>Streamlit"]
 
     portal --> bronze
     portal -.-> meta
@@ -46,7 +47,9 @@ flowchart LR
     intermediate --> silver
     intermediate --> audit
     silver --> gold
-    gold -.-> dashboard
+    gold --> release
+    audit --> release
+    release --> dashboard
 ```
 
 > Diagram source: [`docs/diagrams/architecture.mermaid`](docs/diagrams/architecture.mermaid)
@@ -270,6 +273,10 @@ uv run python -m gondola.ingest --all-available
 # 2. Build silver and gold and run the tests (from transform/)
 cd transform
 uv run dbt build
+cd ..
+
+# 3. Update the data of the public dashboard (needs the gh CLI and write access to the repo)
+uv run python -m gondola.publish
 ```
 
 ### Ingestion CLI
@@ -298,11 +305,25 @@ uv run dbt run -s int_sepa__prices_classified --event-time-start 2026-12-18 --ev
 dbt reads `../data` by default; set `GONDOLA_DATA_DIR` to use another lakehouse root. The warehouse is
 `data/gondola.duckdb`.
 
+### Dashboard
+
+```bash
+uv run streamlit run dashboard/app.py               # reads the published data
+uv run python -m gondola.publish --export-only      # writes data/dashboard, uploads nothing
+GONDOLA_DASHBOARD_DATA=data/dashboard uv run streamlit run dashboard/app.py   # reads that export
+```
+
+The lakehouse is too big for a public app, so `gondola.publish` exports only the indices and a daily summary per
+retailer (a few KB) and replaces the files of the `dashboard-data` release. It stops if a table comes out empty, so a
+broken build never replaces good data.
+
 ## Project structure
 
 ```
 src/gondola/ingest/    # CKAN discovery, download, convert, storage, metadata, pipeline, CLI
-tests/                 # pytest for the ingestion, and the synthetic lake used in CI
+src/gondola/publish/   # Export of the dashboard tables and upload to a GitHub release
+dashboard/             # Streamlit app
+tests/                 # pytest, and the synthetic lake used in CI
 .github/workflows/     # CI
 transform/             # dbt project
 ├── models/staging/    # Typed views over bronze and ingestion_runs
@@ -340,7 +361,7 @@ layer from them.
   - [x] Silver: price fact, SCD2 dimensions, rejected rows and source checks
   - [x] Gold: monthly price index vs the official CPI, and a daily index
   - [x] CI with GitHub Actions
-  - [ ] Public dashboard with Streamlit
+  - [x] Dashboard with Streamlit
   - [ ] The same dbt project on Snowflake
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
