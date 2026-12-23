@@ -445,19 +445,25 @@ stops publishing.
 
 A Jevons index: each price is divided by the price of the same product in the same store in the base period. The index
 is the geometric mean of those ratios within each item, and then across items with the same weight. The monthly and the
-daily index share the formula.
+daily index share the formula, in one macro, so they cannot drift apart.
 
-| Index | Base = 100 | Compared with |
+| | Monthly index | Daily index |
 |---|---|---|
-| Monthly, six INDEC regions | January 2027 | INDEC CPI of the region |
-| Monthly, Mendoza | January 2027 | CPI of the statistics office of Mendoza (DEIE) |
-| Daily, same geographies | 2026-12-15 | Nothing: the CPI averages a whole month |
+| **Question** | Does shelf inflation match the CPI? | How have prices moved since the first day of data? |
+| **Base = 100** | January 2027 | 2026-12-15 |
+| **Price** | Average of the month | Price of the day |
+| **Products that count** | 10+ days with a price, in the month and in the base month | A price on the day and on the base day |
+| **Compared with** | INDEC CPI for the six regions, DEIE CPI for Mendoza | Nothing: the CPI averages a whole month |
+
+A product without a price on a day is left out of that day. Repeating its last price would hide that a retailer stopped
+publishing.
 
 ### Limits
 
 - It has no fresh food, because its codes only mean something within one chain. The meat and vegetable classes are not
   directly comparable with the CPI.
 - It does not use the CPI weights, so a gap with the CPI mixes prices and method.
+- The daily index depends on a single base day, so an unusual price on 2026-12-15 stays in every later value.
 - In Mendoza, two companies publish more than 90 % of the prices of the basket.
 
 ## Testing
@@ -515,14 +521,14 @@ flowchart LR
 ## Roadmap
 
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
-- [ ] **Phase 2 · Silver and gold:** dbt on DuckDB.
+- [x] **Phase 2 · Silver and gold:** dbt on DuckDB.
   - [x] Silver: price fact, SCD2 dimensions, rejected rows and source checks
   - [x] Gold: monthly price index vs the official CPI, and a daily index
   - [x] CI with GitHub Actions
   - [x] Public dashboard with Streamlit
-  - [ ] The same dbt project on Snowflake
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
+- [ ] **Snowflake:** the same dbt project on a cloud warehouse.
 
 ## Contributing
 
