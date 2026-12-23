@@ -11,11 +11,21 @@ dependencies = [
 ]
 
 [dependency-groups]
+dashboard = [
+    "altair>=6",
+    "pandas>=2.2",
+    "streamlit>=1.69",
+]
 dev = [
     "pytest>=8.3",
     "pytest-cov>=7.1.0",
     "ruff>=0.8",
 ]
+
+[tool.uv]
+# CI and local runs also test the dashboard. The deployed app installs only its own group,
+# from dashboard/requirements.txt.
+default-groups = ["dev", "dashboard"]
 
 [build-system]
 requires = ["hatchling"]
@@ -40,6 +50,8 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Streamlit puts the folder of the app in the path; the tests need the same.
+pythonpath = [".", "dashboard"]
 addopts = "-ra --cov=gondola --cov-report=term-missing"
 
 [tool.coverage.report]
