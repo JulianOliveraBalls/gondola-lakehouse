@@ -9,7 +9,7 @@ in every branch, every day. That is about 14 million rows per day, and the porta
 so history exists only if the pipeline ingests every day.
 
 > **Status:** phase 1 (ingestion to bronze) runs daily on real data. Phase 2 (silver and gold with dbt) is in
-> progress: silver is complete and gold, the price index, is next. See the [roadmap](#roadmap).
+> progress: silver and gold, the price index, are built; CI and the dashboard are next. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -47,7 +47,7 @@ flowchart LR
 | **Seeds** | Small reference tables kept in the repo: unit conversions, INDEC region of each province, the products of the index basket and the official CPI (INDEC by region, DEIE for Mendoza) | CSV files loaded by dbt |
 | **Silver** | `fct_daily_prices`: one price per product (EAN) × store × day, deduplicated and validated, keys and prices only. `dim_products` and `dim_stores` keep the history of the package size and the location (SCD2); `dim_retailers` has one row per banner | A dbt microbatch table reads bronze once per day (delete + insert per day) and classifies each row; the fact is a view over its valid rows. The last 7 days are rebuilt on every run to pick up late or republished files |
 | **Audit** | `rejected_daily_prices`: rows kept out of silver, with the reason (conflicting prices, price ≤ 0 or null, placeholder prices). `discarded_daily_products`: products without an EAN. `daily_reference_price_checks`: whether each retailer's reference price follows from its list price | A view and small daily tables; tests warn with a summary per day and retailer |
-| **Gold** | Monthly price index (Jevons) by region and category, compared with the INDEC and DEIE Mendoza CPI | Planned |
+| **Gold** | `fct_price_index`: monthly shelf price index (Jevons, January 2027 = 100) for the six INDEC regions and Mendoza, by category. `fct_price_index_vs_cpi`: the same index next to the INDEC and DEIE Mendoza CPI. Empty until January 2027 has 10 days of prices | One monthly microbatch averages the basket prices by product and store; the index tables are rebuilt in full, with a contract on their columns |
 
 Key decisions, recorded in ADRs before any code:
 
@@ -60,9 +60,10 @@ Key decisions, recorded in ADRs before any code:
 - **Cleaning belongs to silver.** Bad prices are rejected before the fact, so gold only holds the rules of the index.
 - **History is derived, not snapshotted.** The SCD2 versions come from the daily files in bronze, so the dimensions
   can be rebuilt at any time and `valid_from` is the day of the data, not of the run.
-- **The index will use a price per litre, kilo or unit**, so a smaller package at the same price shows as inflation
+- **The index uses a price per litre, kilo or unit**, so a smaller package at the same price shows as inflation
   (shrinkflation). It is computed from the list price and the package size: some retailers publish the list price
-  again as the reference price.
+  again as the reference price. The sizes are fixed in a seed and a change is confirmed by hand, because the size most
+  retailers publish also moves when a chain stops publishing.
 - **The basket is packaged food and drinks:** 145 products sold in the six INDEC regions. Fresh products are left out
   for now, because their codes only mean something within one chain.
 
@@ -152,8 +153,8 @@ dbt tests only check the last 8 days, the ones a run can rewrite.
 
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
 - [ ] **Phase 2 · Silver and gold:** dbt on DuckDB. Done: silver (price fact with daily microbatches,
-  dimensions with SCD2, rejected rows and source checks), the index basket and the official CPI seeds. Next: monthly
-  price index vs the CPI, CI with GitHub Actions, dashboard. Later, the same project on Snowflake.
+  dimensions with SCD2, rejected rows and source checks), the index basket, the official CPI seeds and gold (monthly
+  price index vs the CPI). Next: CI with GitHub Actions, dashboard. Later, the same project on Snowflake.
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
 
