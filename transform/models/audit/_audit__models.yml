@@ -38,3 +38,37 @@ models:
         description: Distinct stores (banner + store) that published them.
       - name: bronze_version
         description: Bronze version the rows were read from.
+
+  - name: daily_reference_price_checks
+    description: >
+      How many prices of each day and retailer have a reference price that follows from the
+      list price and the package (ADR 0002 §6). Rows are only counted here, never rejected:
+      fct_daily_prices keeps them.
+    data_tests:
+      - unique_combination:
+          name: daily_reference_price_checks_unique_key
+          arguments:
+            columns: [price_date, retailer_id, check_result]
+          config:
+            where: "price_date >= current_date - {{ var('tested_days') }}"
+    columns:
+      - name: price_date
+        description: Day the prices were published for.
+      - name: retailer_id
+        description: Retailer (comercio) id, as published.
+      - name: check_result
+        description: >
+          coherent; list_price_copy (the list price repeated as reference price);
+          unknown_unit (a unit missing from unit_mappings or not interpretable); incoherent.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [coherent, list_price_copy, unknown_unit, incoherent]
+      - name: price_rows
+        description: Prices with this result (one per product and store).
+      - name: products
+        description: Distinct EANs with this result.
+      - name: row_share
+        description: Share of the retailer's prices of the day with this result, 0 to 1.
+      - name: example_ean
+        description: One EAN with this result, to look it up in bronze.

@@ -28,6 +28,9 @@ vars:
   # Days the data tests look back. Older days are not rebuilt (see lookback in
   # int_sepa__prices_classified), so testing them again on every run would only rescan the whole history.
   tested_days: 8
+  # Share of a retailer's daily prices that must have the same reference price problem
+  # before assert_reference_prices_are_coherent reports it.
+  min_incoherent_share: 0.01
   # INDEC GBA region (dim_stores): stores of Buenos Aires province within this radius of
   # the city centre (Obelisco) count as GBA. Covers the 24 districts around the city.
   gba_centre_latitude: -34.6037
