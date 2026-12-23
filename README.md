@@ -9,7 +9,7 @@ in every branch, every day. That is about 14 million rows per day, and the porta
 so history exists only if the pipeline ingests every day.
 
 > **Status:** phase 1 (ingestion to bronze) runs daily on real data. Phase 2 (silver and gold with dbt) is in
-> progress: silver and gold, the price index, are built; CI and the dashboard are next. See the [roadmap](#roadmap).
+> progress: silver and gold, the price index, are built and tested in CI; the dashboard is next. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -78,7 +78,7 @@ Detailed diagrams of phase 1: [ingestion flow](docs/diagrams/bronze-ingestion-fl
 | Ingestion | httpx (streaming download, retries), CKAN API |
 | Storage and processing | DuckDB, Parquet partitioned by `date` and `version`, SQLite for pipeline metadata |
 | Transformation and quality | dbt (dbt-duckdb): microbatch models, data tests |
-| Tooling | uv, pytest, ruff |
+| Tooling | uv, pytest, ruff, GitHub Actions |
 
 ## Getting started
 
@@ -149,12 +149,16 @@ cd transform && uv run dbt build  # Data tests run with the models
 Python tests never touch the network (`httpx.MockTransport`) and build small synthetic zips under `tmp_path`.
 dbt tests only check the last 8 days, the ones a run can rewrite.
 
+Every pull request runs lint, the Python suite and a full `dbt build` in GitHub Actions. The real bronze is not in
+the repo, so CI ingests two synthetic days from an in-memory portal (`tests/synthetic_lake.py`) and builds every
+layer from them.
+
 ## Roadmap
 
 - [x] **Phase 1 · Ingestion to bronze:** daily SEPA ingestion, idempotent and partitioned, with pipeline metadata.
 - [ ] **Phase 2 · Silver and gold:** dbt on DuckDB. Done: silver (price fact with daily microbatches,
   dimensions with SCD2, rejected rows and source checks), the index basket, the official CPI seeds and gold (monthly
-  price index vs the CPI). Next: CI with GitHub Actions, dashboard. Later, the same project on Snowflake.
+  price index vs the CPI) and CI with GitHub Actions. Next: dashboard. Later, the same project on Snowflake.
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
 
@@ -163,4 +167,5 @@ dbt tests only check the last 8 days, the ones a run can rewrite.
 - Short-lived branches: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>`.
 - [Conventional Commits](https://www.conventionalcommits.org/) in English, imperative mood, subject up to 72
   characters; one self-contained change per commit.
+- Changes reach `main` through a pull request with the CI green, merged with rebase.
 - Before committing: `ruff format`, `ruff check --fix`, `uv run pytest` and, for dbt changes, `dbt build`.

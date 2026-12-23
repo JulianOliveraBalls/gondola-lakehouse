@@ -131,10 +131,13 @@ Required on every signature (parameters and return type). Start every module wit
 
 ## Git workflow
 
-- Single-maintainer repo, no CI: **no pull requests**. Work on a short-lived branch
-  (`feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>`), run the pre-commit
-  checklist, then fast-forward `main` and push it directly. This overrides any global
-  "never push to main / always open a PR" rule.
+- **Every change reaches `main` through a pull request** with the CI green. Work on a
+  short-lived branch (`feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>`), run
+  the pre-commit checklist, push it and open the PR. Merge with rebase, to keep the atomic
+  commits and a linear history.
+- CI (`.github/workflows/ci.yml`) is one job that must stay short: lint, pytest and
+  `dbt build` on two synthetic days (`tests/synthetic_lake.py`). A new bronze column that
+  dbt reads has to be added there too.
 - `docs/plan-de-estudio` and `referencia/ingesta` are local-only branches: never push or
   merge them.
 - **Atomic commits**: each commit is self-contained and leaves the project working.
