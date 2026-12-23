@@ -16,7 +16,8 @@ flowchart LR
         gold[("Gold<br/>price index vs CPI")]
     end
 
-    dashboard["Dashboard<br/>Streamlit (planned)"]
+    release[("GitHub release<br/>small Parquet files")]
+    dashboard["Dashboard<br/>Streamlit"]
 
     portal --> bronze
     portal -.-> meta
@@ -29,4 +30,6 @@ flowchart LR
     intermediate --> silver
     intermediate --> audit
     silver --> gold
-    gold -.-> dashboard
+    gold --> release
+    audit --> release
+    release --> dashboard
