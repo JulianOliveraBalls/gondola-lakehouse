@@ -4,13 +4,16 @@ Local lakehouse of Argentine supermarket prices, built on open data to answer on
 
 > **Does supermarket shelf inflation, in Mendoza and nationwide, match the official CPI (INDEC)?**
 
+**[Open the live dashboard](https://gondola-lakehouse.streamlit.app)**
+
 The source is **SEPA** (Precios Claros): every large retailer in Argentina must publish the price of every product
 in every branch, every day. That is about 14 million rows per day, and the portal only keeps the last 7 days online,
 so history exists only if the pipeline ingests every day.
 
 > **Status:** ingestion, silver and gold run on real data, with CI on every pull request. A daily index of
 > the basket runs since 2026-12-15. The monthly one starts in January 2027, the first complete month, so its first
-> change comparable with the CPI is February's. A Streamlit dashboard shows both. See the [roadmap](#roadmap).
+> change comparable with the CPI is February's. The [dashboard](https://gondola-lakehouse.streamlit.app)
+> shows both. See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -307,6 +310,9 @@ dbt reads `../data` by default; set `GONDOLA_DATA_DIR` to use another lakehouse 
 
 ### Dashboard
 
+The public app runs on Streamlit Community Cloud: <https://gondola-lakehouse.streamlit.app>. After 12 hours without visits it goes to
+sleep, and the first visitor has to wake it up.
+
 ```bash
 uv run streamlit run dashboard/app.py               # reads the published data
 uv run python -m gondola.publish --export-only      # writes data/dashboard, uploads nothing
@@ -361,7 +367,7 @@ layer from them.
   - [x] Silver: price fact, SCD2 dimensions, rejected rows and source checks
   - [x] Gold: monthly price index vs the official CPI, and a daily index
   - [x] CI with GitHub Actions
-  - [x] Dashboard with Streamlit
+  - [x] Public [dashboard](https://gondola-lakehouse.streamlit.app) with Streamlit
   - [ ] The same dbt project on Snowflake
 - [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
