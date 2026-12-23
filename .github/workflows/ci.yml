@@ -57,5 +57,5 @@ jobs:
         run: >
           uv run python -c "import duckdb, sys;
           rows = duckdb.connect('$GONDOLA_DATA_DIR/gondola.duckdb')
-          .sql('select count(*) from gold.fct_price_index_vs_cpi').fetchone()[0];
+          .sql('select count(*) from gold.fct_price_index_vs_cpi').fetchall()[0][0];
           print(rows, 'rows'); sys.exit(rows == 0)"
