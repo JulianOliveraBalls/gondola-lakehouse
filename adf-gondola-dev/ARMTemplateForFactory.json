@@ -29,7 +29,7 @@
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"description": "Copy the SEPA files of the last days from the public archive into landing. A revision already in landing is skipped, so a late or failed day is picked up by a later run.",
+				"description": "Copy the SEPA files of the last days from the public archive into landing. A revision already in landing is skipped, so a late or failed day is picked up by a later run. It fails when the newest archived day is older than max_age_days, so that a stopped archive raises the alert.",
 				"activities": [
 					{
 						"name": "Get archive index",
@@ -203,6 +203,40 @@
 								}
 							]
 						}
+					},
+					{
+						"name": "If archive is stale",
+						"type": "IfCondition",
+						"dependsOn": [
+							{
+								"activity": "For each day",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"expression": {
+								"value": "@greater(if(empty(activity('Keep archived days').output.Value), pipeline().parameters.days_back, first(activity('Keep archived days').output.Value)), pipeline().parameters.max_age_days)",
+								"type": "Expression"
+							},
+							"ifTrueActivities": [
+								{
+									"name": "Fail stale archive",
+									"type": "Fail",
+									"dependsOn": [],
+									"userProperties": [],
+									"typeProperties": {
+										"message": {
+											"value": "@concat('The newest day in the SEPA archive is ', string(if(empty(activity('Keep archived days').output.Value), pipeline().parameters.days_back, first(activity('Keep archived days').output.Value))), ' day(s) old; the limit is ', string(pipeline().parameters.max_age_days), '. The portal overwrites its files after 7 days.')",
+											"type": "Expression"
+										},
+										"errorCode": "StaleArchive"
+									}
+								}
+							]
+						}
 					}
 				],
 				"concurrency": 1,
@@ -213,6 +247,10 @@
 					"days_back": {
 						"type": "int",
 						"defaultValue": 14
+					},
+					"max_age_days": {
+						"type": "int",
+						"defaultValue": 3
 					}
 				},
 				"annotations": []
