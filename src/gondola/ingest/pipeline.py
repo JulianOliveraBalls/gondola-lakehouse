@@ -13,6 +13,9 @@ For each day the portal lists:
 A failure closes the day as ``failed`` and the run moves on to the next day: the unit
 of success and retry is the day. Requested days the portal does not list are recorded
 as ``not_published``.
+
+``ingest_landed`` runs the same steps over files that something else already downloaded
+(gondola.ingest.landing), without calling the portal.
 """
 
 from __future__ import annotations
@@ -27,8 +30,9 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from gondola.ingest.ckan import list_daily_resources
-from gondola.ingest.convert import TABLES, convert_daily_zip
+from gondola.ingest.convert import TABLES, convert_daily_archive, convert_daily_zip
 from gondola.ingest.download import download
+from gondola.ingest.landing import LandingError, read_resource
 from gondola.ingest.metadata import IngestionRuns, RowCounts
 from gondola.ingest.storage import BronzeStore, version_name
 
@@ -40,6 +44,8 @@ if TYPE_CHECKING:
     import httpx
 
     from gondola.ingest.ckan import DailyResource
+    from gondola.ingest.convert import ConversionResult
+    from gondola.ingest.landing import LandedFile
     from gondola.ingest.metadata import SettledRun
 
 logger = logging.getLogger(__name__)
@@ -157,7 +163,7 @@ def ingest(
                 results.append(DayResult(data_date, DayOutcome.NOT_PUBLISHED))
                 logger.info("%s: not published", data_date)
                 continue
-            result = _ingest_day(
+            result = _ingest_published_day(
                 resource, run_id, runs, store, paths.landing, client=client, sleep=sleep
             )
             logger.info("%s: %s", data_date, result.outcome)
@@ -165,7 +171,58 @@ def ingest(
     return results
 
 
-def _ingest_day(
+def ingest_landed(
+    paths: DataPaths, files: Iterable[LandedFile], *, run_id: str | None = None
+) -> list[DayResult]:
+    """Ingest files already in the landing area into bronze. The files are kept.
+
+    Args:
+        paths: Data locations.
+        files: Landed files. Revisions of one day are taken in the order the portal
+            published them, so the last one ends up as the current version.
+        run_id: Identifier of this run; generated if omitted.
+
+    Returns:
+        One result per file: first the unreadable ones, then the rest, oldest day first.
+    """
+    run_id = run_id or new_run_id()
+    results: list[DayResult] = []
+    described: list[tuple[DailyResource, LandedFile]] = []
+    for landed in files:
+        try:
+            described.append((read_resource(landed), landed))
+        except LandingError as exc:
+            # There is no size or last_modified to open a row with, so the result is the
+            # only record of this failure.
+            logger.exception("%s: failed", landed.data_date)
+            results.append(DayResult(landed.data_date, DayOutcome.FAILED, error_message=str(exc)))
+    described.sort(key=lambda item: (item[0].data_date, item[0].last_modified))
+    logger.info("Run %s: %d landed file(s) to check", run_id, len(described))
+
+    store = BronzeStore(paths.bronze)
+    seen: set[date] = set()
+    with IngestionRuns(paths.metadata_db) as runs:
+        expired = runs.expire_stale_runs()
+        if expired:
+            logger.warning("Expired %d stale running row(s)", expired)
+        for position, (resource, landed) in enumerate(described):
+            # ingestion_runs is keyed by run and day: another revision needs its own run.
+            day_run_id = f"{run_id}-{position}" if resource.data_date in seen else run_id
+            seen.add(resource.data_date)
+            result = _ingest_day(
+                resource,
+                day_run_id,
+                runs,
+                store,
+                fetch=lambda path=landed.path: path,
+                convert=convert_daily_archive,
+            )
+            logger.info("%s: %s", resource.data_date, result.outcome)
+            results.append(result)
+    return results
+
+
+def _ingest_published_day(
     resource: DailyResource,
     run_id: str,
     runs: IngestionRuns,
@@ -175,7 +232,7 @@ def _ingest_day(
     client: httpx.Client | None,
     sleep: Callable[[float], None],
 ) -> DayResult:
-    """Ingest one published day.
+    """Download a day from the portal and ingest it.
 
     Args:
         resource: The day as listed by ``package_show``.
@@ -185,6 +242,46 @@ def _ingest_day(
         landing: Directory for the downloaded zip.
         client: HTTP client for the download.
         sleep: Wait function for download retries.
+
+    Returns:
+        The day's outcome.
+    """
+    zip_path = landing / f"sepa_{resource.data_date.isoformat()}.zip"
+
+    def fetch() -> Path:
+        """Download the zip.
+
+        Returns:
+            The downloaded file.
+        """
+        download(resource.url, zip_path, resource.size_bytes, client=client, sleep=sleep)
+        return zip_path
+
+    try:
+        return _ingest_day(resource, run_id, runs, store, fetch=fetch, convert=convert_daily_zip)
+    finally:
+        # The zip is not kept (ADR 0001 §1).
+        zip_path.unlink(missing_ok=True)
+
+
+def _ingest_day(
+    resource: DailyResource,
+    run_id: str,
+    runs: IngestionRuns,
+    store: BronzeStore,
+    *,
+    fetch: Callable[[], Path],
+    convert: Callable[[Path, Path, Path], ConversionResult],
+) -> DayResult:
+    """Ingest one published day.
+
+    Args:
+        resource: The day as listed by ``package_show``.
+        run_id: Identifier of the current run.
+        runs: Metadata store.
+        store: Bronze store.
+        fetch: Returns the daily file; only called when the day has to be processed.
+        convert: Converts the file into an output directory, given a work directory.
 
     Returns:
         The day's outcome. Failures are recorded and returned, not raised.
@@ -205,10 +302,9 @@ def _ingest_day(
         last_modified=resource.last_modified,
     )
     version = version_name(resource.last_modified)
-    zip_path = landing / f"sepa_{data_date.isoformat()}.zip"
     try:
-        download(resource.url, zip_path, resource.size_bytes, client=client, sleep=sleep)
-        content_sha256 = _sha256(zip_path)
+        daily_file = fetch()
+        content_sha256 = _sha256(daily_file)
 
         if settled is not None and settled.content_sha256 == content_sha256:
             runs.finish_skipped(
@@ -223,7 +319,7 @@ def _ingest_day(
 
         store.discard(TABLES, data_date, version)
         staging = store.staging_dir(data_date, version)
-        conversion = convert_daily_zip(zip_path, staging, staging / "_work")
+        conversion = convert(daily_file, staging, staging / "_work")
         store.publish(conversion.parquet_files, data_date, version)
         runs.finish_success(
             run_id,
@@ -247,9 +343,6 @@ def _ingest_day(
             store.discard(TABLES, data_date, version)
         runs.finish_failed(run_id, data_date, error_message=error_message)
         return DayResult(data_date, DayOutcome.FAILED, error_message=error_message)
-    finally:
-        # The zip is not kept (ADR 0001 §1).
-        zip_path.unlink(missing_ok=True)
 
 
 def _matches_portal(settled: SettledRun | None, resource: DailyResource) -> bool:

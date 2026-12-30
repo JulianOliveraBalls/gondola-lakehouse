@@ -1,9 +1,10 @@
-"""Convert a daily SEPA zip into one Parquet file per table (ADR 0001 §1, §2, §4).
+"""Convert a daily SEPA file into one Parquet file per table (ADR 0001 §1, §2, §4).
 
 The daily zip holds one nested zip per store, each with ``comercio.csv``,
 ``sucursales.csv`` and ``productos.csv`` (pipe-separated, UTF-8 with an optional BOM,
 blank lines and a trailing "Última actualización" footer whose spelling and encoding
-vary by store).
+vary by store). The public archive repackages the same CSVs as one ``tar.zst`` with a
+folder per store; only the way of reaching each CSV changes.
 
 Pipeline, per day:
 
@@ -25,15 +26,19 @@ source after 7 days, so a silent bug here could not be reprocessed.
 from __future__ import annotations
 
 import logging
+import re
 import shutil
+import tarfile
 import zipfile
 from dataclasses import dataclass, field
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, BinaryIO
 
 import duckdb
+import zstandard
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -54,6 +59,11 @@ DELIMITER = "|"
 DELIMITER_BYTES = DELIMITER.encode()
 BLANK_BYTES = b" \t\r\x00"
 EMPTY_STORE_WARNING_RATIO = 0.10
+# Largest zstd window accepted. The archive uses 128 MiB; the limit leaves room without
+# letting a corrupt header ask for any amount of memory.
+MAX_ZSTD_WINDOW_BYTES = 512 * 1024 * 1024
+# Store folder names become file names in the work directory.
+_STORE_NAME_RE = re.compile(r"[\w-][\w.-]*")
 
 
 class ConversionError(Exception):
@@ -159,11 +169,63 @@ def convert_daily_zip(
         ConversionError: If the zip or any CSV in it does not have the expected shape,
             or the row accounting does not balance.
     """
+    return _convert(zip_path, output_dir, work_dir, _clean_stores, memory_limit)
+
+
+def convert_daily_archive(
+    archive_path: Path,
+    output_dir: Path,
+    work_dir: Path,
+    *,
+    memory_limit: str = "2GB",
+) -> ConversionResult:
+    """Convert a day of the public archive (``tar.zst``), like ``convert_daily_zip``.
+
+    Args:
+        archive_path: ``tar.zst`` with ``<date>/<store>/<table>.csv`` members.
+        output_dir: Directory for the Parquet files; created if missing.
+        work_dir: Scratch directory, removed when the conversion ends.
+        memory_limit: DuckDB memory limit; above it DuckDB spills to ``work_dir``.
+
+    Returns:
+        Paths and row accounting of the written files.
+
+    Raises:
+        ConversionError: If the archive or any CSV in it does not have the expected shape,
+            or the row accounting does not balance.
+    """
+    return _convert(archive_path, output_dir, work_dir, _clean_archive, memory_limit)
+
+
+def _convert(
+    source: Path,
+    output_dir: Path,
+    work_dir: Path,
+    clean: Callable[[Path, Path, ConversionResult], None],
+    memory_limit: str,
+) -> ConversionResult:
+    """Clean every CSV of a daily file and write the Parquet files.
+
+    Args:
+        source: Daily file.
+        output_dir: Directory for the Parquet files; created if missing.
+        work_dir: Scratch directory, removed when the conversion ends.
+        clean: Writes the cleaned CSVs of ``source`` to ``<work_dir>/<table>/``.
+        memory_limit: DuckDB memory limit.
+
+    Returns:
+        Paths and row accounting of the written files.
+
+    Raises:
+        ConversionError: If the file does not have the expected shape.
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
     work_dir.mkdir(parents=True, exist_ok=True)
     result = ConversionResult(tables={table: TableStats() for table in TABLES})
     try:
-        _clean_stores(zip_path, work_dir, result)
+        for table in TABLES:
+            (work_dir / table).mkdir()
+        clean(source, work_dir, result)
         _write_parquet(work_dir, output_dir, result, memory_limit)
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
@@ -173,14 +235,14 @@ def convert_daily_zip(
     ):
         # ADR 0001 §4: warn only until there is data to calibrate a failure threshold.
         logger.warning(
-            "%d of %d store zips are empty (above %.0f %%)",
+            "%d of %d stores are empty (above %.0f %%)",
             result.empty_store_files,
             result.store_files,
             EMPTY_STORE_WARNING_RATIO * 100,
         )
     logger.info(
         "Converted %s: %d stores (%d empty), %d rows written, %d discarded, %d merged",
-        zip_path.name,
+        source.name,
         result.store_files,
         result.empty_store_files,
         result.rows_written,
@@ -201,8 +263,6 @@ def _clean_stores(zip_path: Path, work_dir: Path, result: ConversionResult) -> N
     Raises:
         ConversionError: If the daily zip or a store zip has an unexpected shape.
     """
-    for table in TABLES:
-        (work_dir / table).mkdir()
     extracted = work_dir / "store.zip"
 
     try:
@@ -264,15 +324,98 @@ def _clean_store(store_zip: Path, name: str, work_dir: Path, result: ConversionR
             if info is None:
                 raise ConversionError(f"{name}: missing {table}.csv")
             source = f"{name}/{info.filename}"
-            with store.open(info) as src, (work_dir / table / f"{stem}.csv").open("wb") as dst:
-                stats = _clean_csv(src, dst, source, REQUIRED_COLUMNS[table])
-            if stats.rows_merged:
-                logger.warning(
-                    "%s: rebuilt rows split across lines (%d lines merged)",
-                    source,
-                    stats.rows_merged,
-                )
-            result.tables[table].add(stats)
+            with store.open(info) as src:
+                _clean_table(src, table, stem, source, work_dir, result)
+
+
+def _clean_archive(archive_path: Path, work_dir: Path, result: ConversionResult) -> None:
+    """Clean every store's CSVs of a ``tar.zst`` into ``<work_dir>/<table>/<store>.csv``.
+
+    The tar is read as a stream, so the raw day (~1.6 GB of CSV) is never written to disk.
+
+    Args:
+        archive_path: Daily archive.
+        work_dir: Scratch directory.
+        result: Accumulator for store counts and row accounting.
+
+    Raises:
+        ConversionError: If the archive is unreadable, holds an unexpected file, or a store
+            lacks a table.
+    """
+    stores: dict[str, set[str]] = {}
+    try:
+        for path, content in iter_archive(archive_path):
+            if len(path.parts) == 1:
+                continue  # The date folder and dataset-info.json.
+            if content is None:
+                stores.setdefault(path.name, set())
+                continue
+            store, table = path.parent.name, path.stem.lower()
+            if len(path.parts) != 3 or table not in TABLES or path.suffix.lower() != ".csv":
+                raise ConversionError(f"{archive_path.name}: unexpected member {path}")
+            if not _STORE_NAME_RE.fullmatch(store):
+                raise ConversionError(f"{archive_path.name}: invalid store name {store!r}")
+            _clean_table(content, table, store, str(path), work_dir, result)
+            stores.setdefault(store, set()).add(table)
+    except (tarfile.TarError, zstandard.ZstdError, EOFError) as exc:
+        raise ConversionError(f"{archive_path.name}: not a readable tar.zst: {exc}") from exc
+
+    if not stores:
+        raise ConversionError(f"{archive_path.name}: contains no stores")
+    for store, tables in stores.items():
+        result.store_files += 1
+        missing = [f"{table}.csv" for table in TABLES if table not in tables]
+        if not tables:
+            result.empty_store_files += 1
+        elif missing:
+            raise ConversionError(f"{store}: missing {', '.join(missing)}")
+
+
+def iter_archive(archive_path: Path) -> Iterator[tuple[PurePosixPath, BinaryIO | None]]:
+    """Walk the members of a ``tar.zst`` in order, without extracting it.
+
+    Args:
+        archive_path: Archive to read.
+
+    Yields:
+        Member path and its content, which must be read before asking for the next member.
+        The content is ``None`` for anything that is not a file.
+    """
+    decompressor = zstandard.ZstdDecompressor(max_window_size=MAX_ZSTD_WINDOW_BYTES)
+    with (
+        archive_path.open("rb") as raw,
+        decompressor.stream_reader(raw) as stream,
+        tarfile.open(fileobj=stream, mode="r|") as tar,
+    ):
+        for member in tar:
+            path = PurePosixPath(member.name)
+            if path.parts:
+                yield path, tar.extractfile(member) if member.isfile() else None
+
+
+def _clean_table(
+    src: BinaryIO, table: str, store: str, source: str, work_dir: Path, result: ConversionResult
+) -> None:
+    """Clean one CSV of one store and account for its rows.
+
+    Args:
+        src: Binary stream of the source CSV.
+        table: Table name.
+        store: Store name, used as the file name.
+        source: Human-readable origin, used in messages.
+        work_dir: Scratch directory.
+        result: Accumulator for row accounting.
+
+    Raises:
+        ConversionError: If the CSV does not have the expected shape.
+    """
+    with (work_dir / table / f"{store}.csv").open("wb") as dst:
+        stats = _clean_csv(src, dst, source, REQUIRED_COLUMNS[table])
+    if stats.rows_merged:
+        logger.warning(
+            "%s: rebuilt rows split across lines (%d lines merged)", source, stats.rows_merged
+        )
+    result.tables[table].add(stats)
 
 
 def _clean_csv(
