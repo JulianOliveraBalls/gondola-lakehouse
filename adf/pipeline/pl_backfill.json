@@ -1,0 +1,95 @@
+{
+	"name": "pl_backfill",
+	"properties": {
+		"description": "Load the history in batches, one after the other. Each batch has to end within the two hours of the job, about 60 days. After a failed batch the rest are skipped: the batch itself raises the alert.",
+		"activities": [
+			{
+				"name": "For each batch",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.days_back",
+						"type": "Expression"
+					},
+					"isSequential": true,
+					"activities": [
+						{
+							"name": "If none failed",
+							"type": "IfCondition",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@not(variables('failed'))",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "Run batch",
+										"type": "ExecutePipeline",
+										"dependsOn": [],
+										"userProperties": [],
+										"typeProperties": {
+											"pipeline": {
+												"referenceName": "pl_backfill_batch",
+												"type": "PipelineReference"
+											},
+											"waitOnCompletion": true,
+											"parameters": {
+												"days_back": {
+													"value": "@item()",
+													"type": "Expression"
+												}
+											}
+										}
+									}
+								]
+							}
+						},
+						{
+							"name": "Skip the rest",
+							"type": "SetVariable",
+							"dependsOn": [
+								{
+									"activity": "If none failed",
+									"dependencyConditions": [
+										"Failed"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"variableName": "failed",
+								"value": true
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"days_back": {
+				"type": "array",
+				"defaultValue": [
+					60,
+					90,
+					125,
+					184,
+					340,
+					395
+				]
+			}
+		},
+		"variables": {
+			"failed": {
+				"type": "Boolean",
+				"defaultValue": false
+			}
+		},
+		"concurrency": 1,
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
