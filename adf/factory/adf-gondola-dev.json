@@ -1,0 +1,16 @@
+{
+	"name": "adf-gondola-dev",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "brazilsouth",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "26adeeab-2ac1-427b-b637-2785e8835437",
+		"tenantId": "d514b9c0-d478-40e3-b096-69e5874722c0"
+	}
+}
