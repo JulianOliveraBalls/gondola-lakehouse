@@ -8,6 +8,7 @@ dependencies = [
     "dbt-duckdb>=1.12.0",
     "duckdb>=2.0.1",
     "httpx>=0.29.0",
+    "zstandard>=0.23",
 ]
 
 [dependency-groups]
