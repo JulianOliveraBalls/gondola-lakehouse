@@ -31,3 +31,9 @@ transform/logs/
 transform/dbt_packages/
 transform/.user.yml
 logs/
+
+# Terraform (the values of the variables are personal addresses)
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
