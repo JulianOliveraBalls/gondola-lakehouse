@@ -7,7 +7,7 @@
 		"pipelines": [
 			{
 				"pipelineReference": {
-					"referenceName": "pl_ingest_sepa_landing",
+					"referenceName": "pl_daily_gondola",
 					"type": "PipelineReference"
 				}
 			}
