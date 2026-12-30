@@ -6,11 +6,13 @@ English**, including commit messages and PR descriptions).
 
 ## Project overview
 
-gondola-lakehouse is a local lakehouse of Argentine supermarket prices (SEPA / Precios
+gondola-lakehouse is a lakehouse of Argentine supermarket prices (SEPA / Precios
 Claros), built to measure shelf inflation against the official CPI. Phase 1 ingests the
 daily SEPA zips into a bronze layer (Parquet, all columns as strings) with an SQLite
 metadata table (`ingestion_runs`). The design is recorded in ADR 0001. Phase 2 builds
-silver and gold with dbt on DuckDB under `transform/` (ADR 0002).
+silver and gold with dbt on DuckDB under `transform/` (ADR 0002). Both run every day in Azure:
+Data Factory (`adf/`) copies the files into the lake and starts a container (`gondola.cloud`).
+Production data is only in the lake; do not ingest or keep it on a local machine.
 
 ```
 src/gondola/
@@ -22,8 +24,11 @@ src/gondola/
 │   ├── metadata.py    # ingestion_runs table in SQLite
 │   ├── pipeline.py    # Orchestration of a run: one outcome per day
 │   └── __main__.py    # CLI: python -m gondola.ingest
+├── cloud/             # Daily run over the lake in Azure (python -m gondola.cloud)
 └── publish/           # Export of the dashboard tables and upload to a GitHub release
 dashboard/             # Public Streamlit app; reads the files of the dashboard-data release
+adf/                   # Data Factory resources; Studio publishes them from main
+infra/                 # Terraform for every Azure resource
 tests/                 # pytest, no network access
 transform/             # dbt project (dbt-duckdb); run dbt from this folder
 ├── models/staging/    # Typed views over bronze and ingestion_runs
@@ -48,12 +53,15 @@ uv run pytest tests/test_download.py::test_name   # Single test
 cd transform && uv run dbt build # Build dbt models and run data tests (reads ../data)
 ```
 
-After a build, `uv run python -m gondola.publish` updates the public dashboard. Its
+The daily run publishes the dashboard; `uv run python -m gondola.publish` does it from a local build. Its
 dependencies are the `dashboard` group: after changing it, regenerate the file the deployed
 app installs with `uv export --only-group dashboard --no-hashes --no-annotate -o dashboard/requirements.txt`.
 
 dbt models over the price history must work one day at a time (microbatch or a date
 filter): a query over the whole history (~14 M rows per day) runs out of memory.
+
+Infrastructure changes go through `infra/`: `terraform fmt`, `terraform validate` and a reviewed
+`terraform plan` before `apply`. Never edit a resource by hand.
 
 ### Pre-commit checklist
 
