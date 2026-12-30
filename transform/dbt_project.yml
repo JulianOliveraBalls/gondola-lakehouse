@@ -41,9 +41,11 @@ vars:
   gba_centre_latitude: -34.6037
   gba_centre_longitude: -58.3816
   gba_radius_km: 40
-  # Month where the price index is 100: the first complete month in bronze (ADR 0002 §5).
-  index_base_month: "2027-01-01"
-  # Day where the daily price index is 100: the first day in bronze.
+  # Month where the price index is 100: the first month in bronze, and the first one of the
+  # CPI seeds (ADR 0002 §5).
+  index_base_month: "2025-12-01"
+  # Day where the daily price index is 100. It only shows the latest weeks: a base day a year
+  # old would keep fewer products and repeat what the monthly index already says.
   index_base_date: "2026-12-15"
   # Days with a price a product needs in a store, in a month, to count in the index.
   index_min_price_days: 10

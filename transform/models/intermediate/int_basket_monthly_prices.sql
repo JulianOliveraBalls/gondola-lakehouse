@@ -4,7 +4,7 @@
         incremental_strategy='microbatch',
         event_time='price_month',
         batch_size='month',
-        begin='2026-12-01',
+        begin='2025-12-01',
         lookback=1,
         concurrent_batches=false,
     )
