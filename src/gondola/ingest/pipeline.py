@@ -217,9 +217,41 @@ def ingest_landed(
                 fetch=lambda path=landed.path: path,
                 convert=convert_daily_archive,
             )
+            if result.outcome is DayOutcome.UP_TO_DATE:
+                result = _record_known_file(resource, day_run_id, runs)
             logger.info("%s: %s", resource.data_date, result.outcome)
             results.append(result)
     return results
+
+
+def _record_known_file(resource: DailyResource, run_id: str, runs: IngestionRuns) -> DayResult:
+    """Leave a ``skipped`` row for a landed file whose day is already in bronze.
+
+    Unlike the portal, checking a landed file means reading it whole. The row tells the
+    next run that this file was already looked at.
+
+    Args:
+        resource: The day as described by the file.
+        run_id: Identifier of the current run.
+        runs: Metadata store.
+
+    Returns:
+        The day's outcome.
+    """
+    settled = runs.latest_settled(resource.data_date)
+    runs.start(
+        run_id,
+        resource.data_date,
+        size_bytes=resource.size_bytes,
+        last_modified=resource.last_modified,
+    )
+    runs.finish_skipped(
+        run_id,
+        resource.data_date,
+        version=settled.version,
+        content_sha256=settled.content_sha256,
+    )
+    return DayResult(resource.data_date, DayOutcome.SKIPPED, version=settled.version)
 
 
 def _ingest_published_day(

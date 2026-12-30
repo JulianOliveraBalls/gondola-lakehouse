@@ -91,6 +91,7 @@ class SettledRun:
         source_last_modified: ``last_modified`` the portal reported at that time.
         content_sha256: Hash of the zip whose data is in bronze.
         version: Bronze version directory holding the data.
+        finished_at: When the row was closed, in UTC.
     """
 
     run_id: str
@@ -99,6 +100,7 @@ class SettledRun:
     source_last_modified: datetime
     content_sha256: str
     version: str
+    finished_at: datetime
 
 
 class IngestionRuns:
@@ -254,7 +256,7 @@ class IngestionRuns:
         row = self._conn.execute(
             """
             SELECT run_id, status, source_size_bytes, source_last_modified,
-                   content_sha256, version
+                   content_sha256, version, finished_at
             FROM ingestion_runs
             WHERE data_date = ? AND status IN (?, ?)
             ORDER BY finished_at DESC
@@ -271,7 +273,26 @@ class IngestionRuns:
             source_last_modified=datetime.fromisoformat(row["source_last_modified"]),
             content_sha256=row["content_sha256"],
             version=row["version"],
+            finished_at=datetime.fromisoformat(row["finished_at"]),
         )
+
+    def current_versions(self) -> dict[date, str]:
+        """Return the bronze version that silver reads for each day.
+
+        Same rule as the dbt model ``stg_metadata__current_versions``: the version of the
+        latest ``success`` row (ADR 0001 §3).
+
+        Returns:
+            Day to version.
+        """
+        rows = self._conn.execute(
+            """
+            SELECT data_date, version FROM ingestion_runs
+            WHERE status = ? ORDER BY finished_at
+            """,
+            (RunStatus.SUCCESS,),
+        )
+        return {date.fromisoformat(row["data_date"]): row["version"] for row in rows}
 
     def has_success(self, data_date: date, version: str) -> bool:
         """Tell whether a version of a day was ever published successfully.
