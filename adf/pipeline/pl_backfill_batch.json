@@ -1,0 +1,185 @@
+{
+	"name": "pl_backfill_batch",
+	"properties": {
+		"description": "One batch of the history: copy the archived days back to days_back days ago and build the ones that are missing. It waits while the daily run may be working (18:15 to 20:40 in Argentina), because both replace the same warehouse file.",
+		"activities": [
+			{
+				"name": "Wait for the daily run",
+				"type": "Wait",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"waitTimeInSeconds": {
+						"value": "@if(and(greaterOrEquals(int(formatDateTime(utcnow(), 'HHmm')), 2115), less(int(formatDateTime(utcnow(), 'HHmm')), 2340)), add(div(sub(ticks(concat(formatDateTime(utcnow(), 'yyyy-MM-dd'), 'T23:40:00Z')), ticks(utcnow())), 10000000), 1), 1)",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "Land SEPA files",
+				"type": "ExecutePipeline",
+				"dependsOn": [
+					{
+						"activity": "Wait for the daily run",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_ingest_sepa_landing",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true,
+					"parameters": {
+						"days_back": {
+							"value": "@pipeline().parameters.days_back",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			{
+				"name": "Start job",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "Land SEPA files",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:05:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": {
+						"value": "https://management.azure.com/subscriptions/@{pipeline().parameters.subscription_id}/resourceGroups/rg-gondola-dev/providers/Microsoft.App/jobs/caj-gondola-daily/start?api-version=2024-03-01",
+						"type": "Expression"
+					},
+					"body": "{\"containers\": [{\"name\": \"daily\", \"image\": \"ghcr.io/julianoliveraballs/gondola-lakehouse:latest\", \"resources\": {\"cpu\": 4, \"memory\": \"8Gi\"}, \"env\": [{\"name\": \"GONDOLA_LAKE_URL\", \"value\": \"https://stgondoladev01.blob.core.windows.net\"}], \"command\": [\"python\", \"-m\", \"gondola.cloud\"], \"args\": [\"--max-days\", \"80\"]}]}",
+					"headers": {
+						"Content-Type": "application/json"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": "https://management.azure.com/"
+					}
+				}
+			},
+			{
+				"name": "Until job ends",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "Start job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(contains(createArray('Running', 'Processing', 'Unknown'), activity('Get execution').output.properties.status))",
+						"type": "Expression"
+					},
+					"timeout": "0.03:00:00",
+					"activities": [
+						{
+							"name": "Wait a minute",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 60
+							}
+						},
+						{
+							"name": "Get execution",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "Wait a minute",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.00:05:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 60
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "https://management.azure.com/subscriptions/@{pipeline().parameters.subscription_id}/resourceGroups/rg-gondola-dev/providers/Microsoft.App/jobs/caj-gondola-daily/executions/@{activity('Start job').output.name}?api-version=2024-03-01",
+									"type": "Expression"
+								},
+								"authentication": {
+									"type": "MSI",
+									"resource": "https://management.azure.com/"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "If job failed",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Until job ends",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(equals(activity('Get execution').output.properties.status, 'Succeeded'))",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "Fail job",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Job execution ', activity('Start job').output.name, ' ended as ', activity('Get execution').output.properties.status, '. Its logs are in log-gondola-dev.')",
+									"type": "Expression"
+								},
+								"errorCode": "DailyJobFailed"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"days_back": {
+				"type": "int"
+			},
+			"subscription_id": {
+				"type": "string",
+				"defaultValue": "129e56aa-45db-40fb-9984-68037c675dd5"
+			}
+		},
+		"concurrency": 1,
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
