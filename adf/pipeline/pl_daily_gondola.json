@@ -1,0 +1,157 @@
+{
+	"name": "pl_daily_gondola",
+	"properties": {
+		"description": "Daily run: copy the SEPA files into landing, then run the container that builds bronze and the warehouse and publishes the dashboard. It fails if any step fails.",
+		"activities": [
+			{
+				"name": "Land SEPA files",
+				"type": "ExecutePipeline",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"pipeline": {
+						"referenceName": "pl_ingest_sepa_landing",
+						"type": "PipelineReference"
+					},
+					"waitOnCompletion": true
+				}
+			},
+			{
+				"name": "Start job",
+				"type": "WebActivity",
+				"dependsOn": [
+					{
+						"activity": "Land SEPA files",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.00:05:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "POST",
+					"url": {
+						"value": "https://management.azure.com/subscriptions/@{pipeline().parameters.subscription_id}/resourceGroups/rg-gondola-dev/providers/Microsoft.App/jobs/caj-gondola-daily/start?api-version=2024-03-01",
+						"type": "Expression"
+					},
+					"body": "{}",
+					"headers": {
+						"Content-Type": "application/json"
+					},
+					"authentication": {
+						"type": "MSI",
+						"resource": "https://management.azure.com/"
+					}
+				}
+			},
+			{
+				"name": "Until job ends",
+				"type": "Until",
+				"dependsOn": [
+					{
+						"activity": "Start job",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(contains(createArray('Running', 'Processing', 'Unknown'), activity('Get execution').output.properties.status))",
+						"type": "Expression"
+					},
+					"timeout": "0.03:00:00",
+					"activities": [
+						{
+							"name": "Wait a minute",
+							"type": "Wait",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"waitTimeInSeconds": 60
+							}
+						},
+						{
+							"name": "Get execution",
+							"type": "WebActivity",
+							"dependsOn": [
+								{
+									"activity": "Wait a minute",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.00:05:00",
+								"retry": 3,
+								"retryIntervalInSeconds": 60
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"method": "GET",
+								"url": {
+									"value": "https://management.azure.com/subscriptions/@{pipeline().parameters.subscription_id}/resourceGroups/rg-gondola-dev/providers/Microsoft.App/jobs/caj-gondola-daily/executions/@{activity('Start job').output.name}?api-version=2024-03-01",
+									"type": "Expression"
+								},
+								"authentication": {
+									"type": "MSI",
+									"resource": "https://management.azure.com/"
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"name": "If job failed",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Until job ends",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@not(equals(activity('Get execution').output.properties.status, 'Succeeded'))",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "Fail job",
+							"type": "Fail",
+							"dependsOn": [],
+							"userProperties": [],
+							"typeProperties": {
+								"message": {
+									"value": "@concat('Job execution ', activity('Start job').output.name, ' ended as ', activity('Get execution').output.properties.status, '. Its logs are in log-gondola-dev.')",
+									"type": "Expression"
+								},
+								"errorCode": "DailyJobFailed"
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"subscription_id": {
+				"type": "string",
+				"defaultValue": "129e56aa-45db-40fb-9984-68037c675dd5"
+			}
+		},
+		"concurrency": 1,
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
