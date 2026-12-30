@@ -25,6 +25,8 @@ source after 7 days, so a silent bug here could not be reprocessed.
 
 from __future__ import annotations
 
+import codecs
+import itertools
 import logging
 import re
 import shutil
@@ -38,7 +40,7 @@ import duckdb
 import zstandard
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
     from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -55,11 +57,14 @@ REQUIRED_COLUMNS: dict[str, frozenset[str]] = {
 }
 
 UTF8_BOM = b"\xef\xbb\xbf"
+UTF16_BOMS = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
 DELIMITER = "|"
 DELIMITER_BYTES = DELIMITER.encode()
 BLANK_BYTES = b" \t\r\x00"
 # Retailer 19 wrote its blank line as an HTML space until mid 2026.
 HTML_SPACE = b"&#032;"
+# Prefix of the metadata files that macOS adds to a tar.
+MACOS_PREFIX = "._"
 EMPTY_STORE_WARNING_RATIO = 0.10
 # Largest zstd window accepted. The archive uses 128 MiB; the limit leaves room without
 # letting a corrupt header ask for any amount of memory.
@@ -385,7 +390,8 @@ def iter_archive(archive_path: Path) -> Iterator[tuple[PurePosixPath, BinaryIO |
 
     Yields:
         Member path and its content, which must be read before asking for the next member.
-        The content is ``None`` for anything that is not a file.
+        The content is ``None`` for anything that is not a file. The metadata files of
+        macOS are left out: some days were packed on a Mac.
     """
     decompressor = zstandard.ZstdDecompressor(max_window_size=MAX_ZSTD_WINDOW_BYTES)
     with (
@@ -395,7 +401,7 @@ def iter_archive(archive_path: Path) -> Iterator[tuple[PurePosixPath, BinaryIO |
     ):
         for member in tar:
             path = PurePosixPath(member.name)
-            if path.parts:
+            if path.parts and not path.name.startswith(MACOS_PREFIX):
                 yield path, tar.extractfile(member) if member.isfile() else None
 
 
@@ -438,12 +444,14 @@ def _clean_csv(
       by text, because stores spell it differently ("Última actualización",
       "Ultima Actualizacion", ...) and some write it in Latin-1. It is never decoded.
       Its presence is the end-of-file check: a store file cut short has no footer.
+      It may be repeated with another date, but no other line can follow it.
     - Split rows: some stores break a row across physical lines (e.g. a line break
       inside the latitude field). A line with fewer delimiters than the header is
       joined with the following ones until the count matches exactly. While a row is
       incomplete, a line without delimiters is a piece of it, not the footer.
 
-    Data rows are decoded as strict UTF-8 before being written (ADR 0001 §4).
+    Data rows are decoded as strict UTF-8 before being written (ADR 0001 §4). A file that
+    declares UTF-16 with its byte order mark is converted first.
 
     Args:
         src: Binary stream of the source CSV.
@@ -460,7 +468,7 @@ def _clean_csv(
             footer, or a line without delimiters that is not the last one.
     """
     stats = TableStats()
-    numbered_lines = enumerate(_strip_line_endings(src), start=1)
+    numbered_lines = enumerate(_read_lines(src, source), start=1)
 
     header = next((line for _, line in numbered_lines if not _is_blank(line)), None)
     if header is None:
@@ -477,9 +485,13 @@ def _clean_csv(
     row = b""
     row_start = 0
     footer_line = 0
+    footer_label = b""
     for line_number, line in numbered_lines:
         stats.rows_read += 1
         if _is_blank(line):
+            stats.rows_discarded += 1
+            continue
+        if footer_line and line.partition(b":")[0] == footer_label:
             stats.rows_discarded += 1
             continue
         if footer_line:
@@ -488,7 +500,7 @@ def _clean_csv(
             )
         if not row and DELIMITER_BYTES not in line:
             # Candidate footer; confirmed only if nothing but blank lines follow.
-            footer_line = line_number
+            footer_line, footer_label = line_number, line.partition(b":")[0]
             stats.rows_discarded += 1
             continue
 
@@ -516,17 +528,50 @@ def _clean_csv(
     return stats
 
 
-def _strip_line_endings(src: BinaryIO) -> Iterator[bytes]:
-    r"""Yield the lines of ``src`` without ``\n`` or ``\r\n``.
+def _read_lines(src: BinaryIO, source: str) -> Iterator[bytes]:
+    r"""Yield the lines of ``src`` without ``\n`` or ``\r\n``, converting UTF-16 to UTF-8.
 
     Args:
         src: Binary stream.
+        source: Human-readable origin, used in error messages.
 
     Yields:
         Each line as bytes.
+
+    Raises:
+        ConversionError: If a file marked as UTF-16 is not valid UTF-16.
     """
-    for line in src:
+    first = src.readline()
+    lines = itertools.chain([first], src)
+    if first.startswith(UTF16_BOMS):
+        lines = _utf16_to_utf8(lines, source)
+    for line in lines:
         yield line.rstrip(b"\r\n")
+
+
+def _utf16_to_utf8(chunks: Iterable[bytes], source: str) -> Iterator[bytes]:
+    """Convert UTF-16 content to UTF-8 lines, holding one line at a time.
+
+    Args:
+        chunks: Content cut anywhere, starting with the byte order mark.
+        source: Human-readable origin, used in error messages.
+
+    Yields:
+        Each line as UTF-8, without its line feed.
+
+    Raises:
+        ConversionError: If the content is not valid UTF-16.
+    """
+    decoder = codecs.getincrementaldecoder("utf-16")()
+    pending = ""
+    try:
+        for chunk in chunks:
+            *complete, pending = (pending + decoder.decode(chunk)).split("\n")
+            for line in complete:
+                yield line.encode()
+        yield (pending + decoder.decode(b"", final=True)).encode()
+    except UnicodeError as exc:
+        raise ConversionError(f"{source}: invalid UTF-16: {exc}") from exc
 
 
 def _is_blank(line: bytes) -> bool:

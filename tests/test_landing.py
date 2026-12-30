@@ -114,6 +114,16 @@ def test_store_folder_without_files_counts_as_empty(tmp_path: Path) -> None:
     assert (result.store_files, result.empty_store_files) == (2, 1)
 
 
+def test_macos_metadata_files_are_ignored(tmp_path: Path) -> None:
+    members = archive_members(MONDAY, {STORE: store_files()})
+    day = f"./{MONDAY.isoformat()}"
+    extra = {"./._.": b"x", f"{day}/._{STORE}": b"x", f"{day}/{STORE}/._productos.csv": b"x"}
+
+    result = convert(tmp_path, make_archive(members | extra))
+
+    assert (result.store_files, result.empty_store_files) == (1, 0)
+
+
 def test_empty_store_zip_left_in_the_archive_counts_as_empty(tmp_path: Path) -> None:
     members = archive_members(MONDAY, {STORE: store_files(), "empty": {}})
     members[f"./{MONDAY.isoformat()}/empty.zip"] = b""

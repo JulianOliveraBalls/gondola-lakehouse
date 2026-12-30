@@ -140,8 +140,8 @@ def test_data_after_the_footer_fails(tmp_path: Path) -> None:
         run_with_products(tmp_path, csv)
 
 
-def test_second_footer_fails(tmp_path: Path) -> None:
-    csv = sepa_csv(HEADERS["productos"], ROWS["productos"]) + FOOTER + b"\r\n"
+def test_another_line_after_the_footer_fails(tmp_path: Path) -> None:
+    csv = sepa_csv(HEADERS["productos"], ROWS["productos"]) + b"End of file\r\n"
 
     with pytest.raises(ConversionError, match="has no delimiters but is not the last line"):
         run_with_products(tmp_path, csv)
@@ -191,6 +191,33 @@ def test_line_with_only_padding_is_treated_as_blank(tmp_path: Path, line: bytes)
     result = run_with_products(tmp_path, csv)
 
     assert result.tables["productos"].rows_written == len(ROWS["productos"])
+
+
+def test_footer_repeated_with_another_date_is_discarded(tmp_path: Path) -> None:
+    csv = sepa_csv(HEADERS["productos"], ROWS["productos"])
+    again = FOOTER.replace(b"2026-12-21", b"2026-12-22")
+
+    stats = run_with_products(tmp_path, csv + b"\r\n" + again + b"\r\n").tables["productos"]
+
+    assert stats.rows_written == len(ROWS["productos"])
+    assert stats.balanced
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-16-be"])
+def test_utf16_file_gives_the_same_rows(tmp_path: Path, encoding: str) -> None:
+    csv = sepa_csv(HEADERS["productos"], ROWS["productos"]).removeprefix(b"\xef\xbb\xbf")
+    expected = read(run_with_products(tmp_path, csv), "productos")
+
+    result = run_with_products(tmp_path, ("\ufeff" + csv.decode()).encode(encoding))
+
+    assert read(result, "productos") == expected
+
+
+def test_cut_utf16_file_fails(tmp_path: Path) -> None:
+    csv = sepa_csv(HEADERS["productos"], ROWS["productos"]).decode("utf-8-sig")
+
+    with pytest.raises(ConversionError, match="invalid UTF-16"):
+        run_with_products(tmp_path, csv.encode("utf-16")[:-1])
 
 
 def test_header_without_bom_with_padding_and_lf_endings(tmp_path: Path) -> None:
