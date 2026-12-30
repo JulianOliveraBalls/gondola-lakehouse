@@ -36,6 +36,40 @@ resource "azurerm_storage_container" "lake" {
   }
 }
 
+# Old days are only read to rebuild them. Landing is a second copy of bronze, so it goes to
+# the cheapest online tier; both tiers charge a minimum stay (30 and 90 days).
+resource "azurerm_storage_management_policy" "lake" {
+  storage_account_id = azurerm_storage_account.lake.id
+
+  rule {
+    name    = "cold-landing"
+    enabled = true
+    filters {
+      prefix_match = ["${azurerm_storage_container.lake.name}/landing/"]
+      blob_types   = ["blockBlob"]
+    }
+    actions {
+      base_blob {
+        tier_to_cold_after_days_since_modification_greater_than = 7
+      }
+    }
+  }
+
+  rule {
+    name    = "cool-bronze"
+    enabled = true
+    filters {
+      prefix_match = ["${azurerm_storage_container.lake.name}/bronze/productos/"]
+      blob_types   = ["blockBlob"]
+    }
+    actions {
+      base_blob {
+        tier_to_cool_after_days_since_modification_greater_than = 30
+      }
+    }
+  }
+}
+
 # Only for the token that publishes the dashboard. The secret itself is loaded by hand, so
 # that its value never reaches the Terraform state.
 resource "azurerm_key_vault" "main" {
