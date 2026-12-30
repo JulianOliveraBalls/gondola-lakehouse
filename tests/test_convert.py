@@ -278,7 +278,7 @@ def test_too_many_empty_stores_only_warns(tmp_path: Path, caplog) -> None:
         result = run(tmp_path, stores)
 
     assert result.empty_store_files == 1
-    assert "1 of 2 store zips are empty" in caplog.text
+    assert "1 of 2 stores are empty" in caplog.text
 
 
 def test_stores_with_different_column_order_are_aligned_by_name(tmp_path: Path) -> None:

@@ -86,18 +86,33 @@ def list_daily_resources(
         if owns_client:
             http.close()
 
-    resources = [
-        _parse_resource(resource)
-        for resource in package.get("resources", [])
-        if _DAILY_FILE_RE.search(resource.get("url", ""))
-    ]
-    resources.sort(key=lambda resource: resource.data_date)
+    resources = parse_daily_resources(package)
     logger.info(
         "package_show lists %d daily files: %s",
         len(resources),
         ", ".join(resource.data_date.isoformat() for resource in resources),
     )
     return resources
+
+
+def parse_daily_resources(package: Mapping[str, Any]) -> list[DailyResource]:
+    """Read the daily files out of the dataset metadata.
+
+    Args:
+        package: The ``result`` object of ``package_show``.
+
+    Returns:
+        One entry per daily zip, sorted by ``data_date``.
+
+    Raises:
+        CkanError: If the metadata of a daily zip cannot be parsed.
+    """
+    resources = [
+        _parse_resource(resource)
+        for resource in package.get("resources", [])
+        if _DAILY_FILE_RE.search(resource.get("url", ""))
+    ]
+    return sorted(resources, key=lambda resource: resource.data_date)
 
 
 def _package_show(client: httpx.Client, base_url: str, dataset_id: str) -> dict[str, Any]:

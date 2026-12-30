@@ -4,6 +4,7 @@ Examples::
 
     python -m gondola.ingest --all-available
     python -m gondola.ingest --date 2026-12-20 --date 2026-12-21 --data-dir data
+    python -m gondola.ingest --landing-dir landing/sepa
 """
 
 from __future__ import annotations
@@ -16,7 +17,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from gondola.ingest.ckan import CkanError
-from gondola.ingest.pipeline import DataPaths, DayOutcome, ingest
+from gondola.ingest.landing import LandingError, list_landed_files
+from gondola.ingest.pipeline import DataPaths, DayOutcome, ingest, ingest_landed
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -52,6 +54,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Ingest every day the portal currently publishes (the last 7).",
     )
+    target.add_argument(
+        "--landing-dir",
+        type=Path,
+        metavar="DIR",
+        help="Ingest the archives under DIR (date=*/revision=*) without calling the portal.",
+    )
     parser.add_argument(
         "--data-dir",
         type=Path,
@@ -74,17 +82,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         argv: Command-line arguments; defaults to ``sys.argv[1:]``.
 
     Returns:
-        0 if no day failed, 1 if any day failed, 2 if the portal could not be queried.
+        0 if no day failed, 1 if any day failed, 2 if the source could not be listed.
     """
     args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=args.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
 
+    paths = DataPaths(args.data_dir)
     try:
-        results = ingest(DataPaths(args.data_dir), None if args.all_available else args.dates)
-    except CkanError:
-        logger.exception("Could not list the published days")
+        if args.landing_dir:
+            results = ingest_landed(paths, list_landed_files(args.landing_dir))
+        else:
+            results = ingest(paths, None if args.all_available else args.dates)
+    except (CkanError, LandingError):
+        logger.exception("Could not list the days to ingest")
         return EXIT_SOURCE_UNAVAILABLE
 
     for result in results:
