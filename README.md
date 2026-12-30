@@ -2,15 +2,17 @@
 
 **[Live dashboard](https://gondola-lakehouse.streamlit.app)** · [Architecture](#architecture) · [Getting started](#getting-started) · [Roadmap](#roadmap)
 
-Gondola Lakehouse is a local lakehouse of Argentine supermarket prices, built on open data to answer one question:
+Gondola Lakehouse is a lakehouse of Argentine supermarket prices that runs by itself in Azure every day. It is built
+on open data to answer one question:
 **does supermarket shelf inflation, in Mendoza and nationwide, match the official CPI (INDEC)?**
 
 The source is **SEPA** (Precios Claros): large retailers in Argentina must publish the price of every product in every
-store, every day. That is about 14 million rows a day, and the portal only keeps the last 7 days, so history exists
-only if the pipeline ingests every day. The project combines:
+store, every day. That is about 14 million rows a day, and the portal only keeps the last 7 days. The project combines:
 
 - **An idempotent ingestion** in Python that keeps every day as published, as Parquet, with its run metadata.
 - **A dbt project on DuckDB** that validates the prices, keeps the history of the dimensions and computes the index.
+- **A daily run in Azure**: Data Factory copies the files and starts a container that does the rest. Terraform
+  describes every resource.
 - **A public dashboard** in Streamlit that reads a small export of the results.
 
 > **Status:** everything above runs on real data. The daily index starts on 2026-12-15. The monthly index, the one
@@ -20,40 +22,35 @@ only if the pipeline ingests every day. The project combines:
 
 ```mermaid
 flowchart LR
-    portal["SEPA portal (CKAN)<br/>one zip per day, kept 7 days"]
+    portal["SEPA portal (CKAN)<br/>keeps 7 days"] --> archive["Public archive<br/>daily copy since 2024"]
     cpi["Official CPI<br/>INDEC by region · DEIE Mendoza"]
 
-    subgraph ingest["Ingestion · Python"]
-        bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
-        meta[("ingestion_runs<br/>SQLite")]
-    end
-
-    subgraph dbt["Transformation · dbt on DuckDB"]
-        staging["Staging<br/>typed views"]
-        intermediate["Intermediate<br/>one batch per day"]
-        seeds["Seeds<br/>basket, units, regions, CPI"]
-        silver[("Silver<br/>price fact + dimensions")]
-        audit[("Audit<br/>rejected rows, source checks")]
-        gold[("Gold<br/>price index vs CPI")]
+    subgraph azure["Azure"]
+        adf["Data Factory<br/>every day at 20:00 ART"]
+        subgraph lake["Data Lake Storage Gen2"]
+            landing[("Landing<br/>files as archived")]
+            bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
+            state[("Metadata + warehouse<br/>SQLite · DuckDB")]
+        end
+        subgraph job["Container Apps job · Python + dbt on DuckDB"]
+            ingest["Ingest<br/>clean and convert"]
+            silver["Silver + audit<br/>validated prices, dimensions,<br/>rejected rows"]
+            gold["Gold<br/>price index vs CPI"]
+        end
+        alert["Azure Monitor<br/>email if a run fails"]
     end
 
     release[("GitHub release<br/>small Parquet files")]
     dashboard["Dashboard<br/>Streamlit"]
 
-    portal --> bronze
-    portal -.-> meta
-    cpi --> seeds
-    bronze --> staging
-    meta -- "current version of each day" --> staging
-    staging --> intermediate
-    seeds --> intermediate
-    seeds --> gold
-    intermediate --> silver
-    intermediate --> audit
-    silver --> gold
-    gold --> release
-    audit --> release
-    release --> dashboard
+    archive -- "copied by Data Factory" --> landing
+    adf -. "starts and waits" .-> job
+    adf -. "failed run" .-> alert
+    landing --> ingest --> bronze
+    bronze --> silver --> gold
+    cpi -- "seeds" --> gold
+    job <-. "state between runs" .-> state
+    gold --> release --> dashboard
 ```
 
 > Diagram source: [`docs/diagrams/architecture.mermaid`](docs/diagrams/architecture.mermaid)
@@ -65,10 +62,14 @@ flowchart LR
 | **Audit** | What was kept out of silver and why, and checks on what the retailers publish |
 | **Gold** | The shelf price index by region and category: monthly, next to the official CPI, and daily |
 
+The lake keeps everything and the container keeps nothing: each run downloads the state, works on one day of prices at
+a time and uploads the result. A run that is lost can simply be started again.
+
 ### Ingestion flow
 
 Each day is downloaded, validated and converted in a staging folder, and only then moved to bronze. A run that fails
-halfway publishes nothing.
+halfway publishes nothing. The diagram shows the run on a local machine, from the portal. In Azure the files come from
+landing, and the steps after the download are the same code.
 
 ```mermaid
 flowchart LR
@@ -266,8 +267,11 @@ The source files are described in the [bronze data model](docs/diagrams/bronze-d
 
 | Component | Technology |
 |---|---|
+| Cloud | Azure: Data Lake Storage Gen2, Data Factory, Container Apps jobs, Key Vault, Monitor |
+| Infrastructure as code | Terraform, with the state in Azure Storage |
+| Packaging | Docker image in the GitHub registry |
 | Language | Python 3.11+, SQL |
-| Ingestion | httpx (streaming download, retries), CKAN API |
+| Ingestion | Data Factory from the public archive, or httpx and the CKAN API from the portal |
 | Storage | Parquet partitioned by `date` and `version` |
 | Processing engine | DuckDB |
 | Pipeline metadata | SQLite |
@@ -281,12 +285,16 @@ The source files are described in the [bronze data model](docs/diagrams/bronze-d
 
 ## Prerequisites
 
+To run it on one machine:
+
 - Python 3.11+
 - [uv](https://docs.astral.sh/uv/) (package manager)
 - About 400 MB of disk per day of data (140 MB of bronze, the rest mostly silver)
 - [GitHub CLI](https://cli.github.com/) with write access to the repository, only to publish the dashboard data
 
 ## Getting started
+
+The daily run is in Azure (see [Deployment](#deployment)). These steps run the same code on one machine.
 
 ### Local setup
 
@@ -319,8 +327,10 @@ The dashboard opens at `http://localhost:8501`.
 |---|---|---|---|
 | `GONDOLA_DATA_DIR` | Lakehouse root that dbt reads and writes | No | `../data` |
 | `GONDOLA_DASHBOARD_DATA` | Folder or URL where the dashboard reads its files | No | The `dashboard-data` release |
+| `GONDOLA_LAKE_URL` | Storage account of the lake, for `gondola.cloud` | In the cloud run | |
+| `GH_TOKEN`, `GH_REPO` | Token and repository that publish the dashboard | In the cloud run | |
 
-The Python commands take the lakehouse root from `--data-dir` (default: `data`). The project needs no secrets.
+The Python commands take the lakehouse root from `--data-dir` (default: `data`). A local run needs no secrets.
 
 ## Project structure
 
@@ -331,14 +341,22 @@ gondola-lakehouse/
 │   │   ├── ckan.py                 # Lists the published days through the CKAN API
 │   │   ├── download.py             # Streaming download with validation and retries
 │   │   ├── convert.py              # Cleans the files and writes them as Parquet
+│   │   ├── landing.py              # Days that Data Factory left in landing
 │   │   ├── storage.py              # Staging folder and atomic rename into bronze
 │   │   ├── metadata.py             # ingestion_runs table
 │   │   ├── pipeline.py             # Runs a day and decides its outcome
 │   │   └── __main__.py             # CLI
+│   ├── cloud/                      # Daily run over the lake in Azure
+│   │   ├── daily.py                # What is pending, one day at a time, and the state
+│   │   ├── lake.py                 # Files of the lake
+│   │   └── __main__.py             # CLI, what the container runs
 │   └── publish/                    # Gold -> dashboard data
 │       ├── export.py               # Exports the dashboard tables to Parquet
 │       ├── release.py              # Uploads them to the GitHub release
 │       └── __main__.py             # CLI
+├── adf/                            # Data Factory: pipelines, datasets and trigger
+├── infra/                          # Terraform: every Azure resource
+├── Dockerfile                      # Image of the daily run
 ├── transform/                      # dbt project
 │   ├── models/
 │   │   ├── staging/                # Typed views over bronze and ingestion_runs
@@ -356,7 +374,9 @@ gondola-lakehouse/
 │   └── requirements.txt            # Dependencies of the deployed app
 ├── tests/                          # pytest, and the synthetic lake used in CI
 ├── docs/diagrams/                  # Mermaid sources
-├── .github/workflows/ci.yml        # Lint, tests and dbt build on every pull request
+├── .github/workflows/
+│   ├── ci.yml                      # Lint, tests and dbt build on every pull request
+│   └── image.yml                   # Builds the image after a merge
 └── data/                           # Local lakehouse (git-ignored)
 ```
 
@@ -382,6 +402,15 @@ It prints one outcome per day:
 | `failed` | Nothing was published; the next run retries |
 
 The exit code is `0` if no day failed, `1` if any failed and `2` if the portal could not be queried.
+
+### Cloud run
+
+| Command | Description |
+|---|---|
+| `uv run python -m gondola.cloud --max-days 1` | Ingests and builds at most one pending day over the lake |
+| `uv run python -m gondola.cloud --publish` | Everything pending, and the dashboard: what the container runs |
+
+They need `GONDOLA_LAKE_URL` and an identity with access to the lake (`az login`).
 
 ### Transformation
 
@@ -493,30 +522,56 @@ layer from them.
 
 ## Deployment
 
-The lakehouse runs on one machine and is too big for a public app. `gondola.publish` exports only the indices and a
-daily summary per retailer, a few KB, and replaces the files of the `dashboard-data` release. It stops if a required
-table is empty, so a broken build never replaces good data.
+Data Factory runs `pl_daily_gondola` every day. It copies the days that landing does not have, starts the container and
+waits for it. The container ingests, builds and publishes, and any failure sends an email. On the first load, dbt took
+about 30 seconds for each day of prices.
+
+The dashboard never reads the lake. The run exports only the indices and a daily summary per retailer, a few KB, and
+replaces the files of the `dashboard-data` release. It stops if a required table is empty, so a broken build never
+replaces good data.
 
 ```mermaid
 flowchart LR
-    subgraph local["Local machine, every day"]
-        ingest["gondola.ingest"] --> build["dbt build"] --> export["gondola.publish<br/>exports small Parquet files"]
-    end
-    export --> empty{"Required table<br/>empty?"}
-    empty -- "yes" --> stop["Stop<br/>keep the published data"]
-    empty -- "no" --> release[("GitHub release<br/>dashboard-data")]
+    trigger["Trigger<br/>20:00 ART"] --> copy["Copy new days<br/>to landing"]
+    copy --> stale{"Archive older<br/>than 3 days?"}
+    stale -- "yes" --> fail["Run fails<br/>email alert"]
+    stale -- "no" --> job["Container Apps job<br/>gondola.cloud --publish"]
+    job -- "error" --> fail
+    job --> release[("GitHub release<br/>dashboard-data")]
 
     pr["Pull request"] --> ci["GitHub Actions<br/>lint, tests, dbt build"]
     ci -- "green" --> main["main"]
+    main -- "builds" --> image[("Container image<br/>ghcr.io")]
+    image -- "pulled on every run" --> job
     main -- "redeploy" --> app["Streamlit Community Cloud<br/>dashboard/app.py"]
     release -- "cached for 1 hour" --> app
 ```
 
 > Diagram source: [`docs/diagrams/dashboard-deployment.mermaid`](docs/diagrams/dashboard-deployment.mermaid)
 
-- **Code:** Streamlit Community Cloud redeploys the app when `main` changes.
+- **Source:** the SEPA portal rejects requests from Azure, so the run reads the public archive that
+  [catdevnull/preciazo](https://github.com/catdevnull/preciazo) keeps (CC BY 4.0). For 2026-12-23, its files were
+  identical to the ones of the portal.
+- **Access:** the services use managed identities, with one role per resource. The only secret, the GitHub token, is in
+  Key Vault.
+- **Warehouse:** it keeps the classified prices of the last 10 days. Bronze keeps every day and can rebuild them.
+- **App:** Streamlit Community Cloud redeploys it when `main` changes.
 - **Data:** the app reads the release again after one hour at most.
 - **Sleep:** after 12 hours without visits the app goes to sleep, and the first visitor has to wake it up.
+
+### Infrastructure
+
+Terraform describes every resource in `infra/`: the lake, Data Factory, the container job, the roles, the alert and the
+budget. The pipelines are not there: they live in `adf/` and Data Factory reads them from GitHub.
+
+```bash
+cd infra
+export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+terraform init
+terraform plan    # Asks for alert_email and budget_email, unless terraform.tfvars has them
+```
+
+Two things are created by hand: the `tfstate` container, which holds the state, and the value of the GitHub token.
 
 ## Roadmap
 
@@ -526,8 +581,12 @@ flowchart LR
   - [x] Gold: monthly price index vs the official CPI, and a daily index
   - [x] CI with GitHub Actions
   - [x] Public dashboard with Streamlit
-- [ ] **Phase 3 · Databricks:** the pipeline on Spark over Delta Lake.
-- [ ] **Phase 4 · Azure:** ADLS Gen2 and Azure Data Factory for the daily schedule.
+- [x] **Phase 3 · Azure:** the whole pipeline runs every day without a local machine.
+  - [x] ADLS Gen2, Data Factory and a container job
+  - [x] Email alert when a run fails
+  - [x] Terraform
+- [ ] **History:** the archived days since August 2024.
+- [ ] **Phase 4 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Snowflake:** the same dbt project on a cloud warehouse.
 
 ## Contributing
