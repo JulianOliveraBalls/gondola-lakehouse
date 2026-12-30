@@ -148,7 +148,7 @@ def test_landed_day_reaches_bronze_and_the_file_is_kept(tmp_path: Path) -> None:
     assert landed.path.is_file()
 
 
-def test_day_ingested_from_the_portal_is_up_to_date(tmp_path: Path) -> None:
+def test_day_ingested_from_the_portal_is_skipped(tmp_path: Path) -> None:
     paths = DataPaths(tmp_path / "data")
     portal = FakePortal()
     content = make_daily_zip({f"{STORE}.zip": make_store_zip()})
@@ -157,7 +157,9 @@ def test_day_ingested_from_the_portal_is_up_to_date(tmp_path: Path) -> None:
 
     [result] = ingest_landed(paths, [land(tmp_path / "landing", size=len(content))])
 
-    assert result.outcome is DayOutcome.UP_TO_DATE
+    assert (result.outcome, result.version) == (DayOutcome.SKIPPED, "20261221T161942")
+    with IngestionRuns(paths.metadata_db) as runs:
+        assert runs.current_versions() == {MONDAY: "20261221T161942"}
 
 
 def test_last_published_revision_is_the_current_one(tmp_path: Path) -> None:
