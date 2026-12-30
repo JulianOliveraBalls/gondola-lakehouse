@@ -1,0 +1,63 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "adf-gondola-dev"
+		},
+		"ls_adls_gondola_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://stgondoladev01.dfs.core.windows.net/"
+		},
+		"ls_http_indec_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://www.indec.gob.ar/"
+		},
+		"ls_http_sepa_archive_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://f004.backblazeb2.com/"
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI de la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas."
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Token de SAS para la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "adf-gondola-dev_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"ls_adls_gondola_properties_typeProperties_url": {
+						"value": "[parameters('ls_adls_gondola_properties_typeProperties_url')]"
+					},
+					"ls_http_indec_properties_typeProperties_url": {
+						"value": "[parameters('ls_http_indec_properties_typeProperties_url')]"
+					},
+					"ls_http_sepa_archive_properties_typeProperties_url": {
+						"value": "[parameters('ls_http_sepa_archive_properties_typeProperties_url')]"
+					}
+				}
+			},
+			"dependsOn": []
+		}
+	]
+}

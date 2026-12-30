@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-gondola-dev"
+		},
+		"ls_adls_gondola_properties_typeProperties_url": {
+			"value": "https://stgondoladev01.dfs.core.windows.net/"
+		},
+		"ls_http_indec_properties_typeProperties_url": {
+			"value": "https://www.indec.gob.ar/"
+		},
+		"ls_http_sepa_archive_properties_typeProperties_url": {
+			"value": "https://f004.backblazeb2.com/"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}

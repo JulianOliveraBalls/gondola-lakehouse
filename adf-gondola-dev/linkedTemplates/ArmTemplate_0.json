@@ -1,0 +1,377 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "adf-gondola-dev"
+		},
+		"ls_adls_gondola_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://stgondoladev01.dfs.core.windows.net/"
+		},
+		"ls_http_indec_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://www.indec.gob.ar/"
+		},
+		"ls_http_sepa_archive_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://f004.backblazeb2.com/"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_adls_gondola')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobFS",
+				"typeProperties": {
+					"url": "[parameters('ls_adls_gondola_properties_typeProperties_url')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_http_indec')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "HttpServer",
+				"typeProperties": {
+					"url": "[parameters('ls_http_indec_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Anonymous"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_http_sepa_archive')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Public archive of the SEPA zips kept by catdevnull/preciazo. The portal itself answers 403 to Azure.",
+				"annotations": [],
+				"type": "HttpServer",
+				"typeProperties": {
+					"url": "[parameters('ls_http_sepa_archive_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Anonymous"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_adls_landing_file')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_adls_gondola",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"folder": {
+						"type": "string"
+					},
+					"file": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": {
+							"value": "@dataset().file",
+							"type": "Expression"
+						},
+						"folderPath": {
+							"value": "@dataset().folder",
+							"type": "Expression"
+						},
+						"fileSystem": "lake"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_adls_gondola')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_http_sepa_archive_file')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_http_sepa_archive",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"relative_url": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "HttpServerLocation",
+						"relativeUrl": {
+							"value": "@dataset().relative_url",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_http_sepa_archive')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_ingest_sepa_landing')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "Copy the SEPA files of the last days from the public archive into landing. A revision already in landing is skipped, so a late or failed day is picked up by a later run.",
+				"activities": [
+					{
+						"name": "Get archive index",
+						"type": "WebActivity",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.00:05:00",
+							"retry": 3,
+							"retryIntervalInSeconds": 60
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"method": "GET",
+							"headers": {},
+							"url": "https://raw.githubusercontent.com/catdevnull/sepa-precios-metadata/HEAD/index.json"
+						}
+					},
+					{
+						"name": "Keep archived days",
+						"type": "Filter",
+						"dependsOn": [
+							{
+								"activity": "Get archive index",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@range(0, pipeline().parameters.days_back)",
+								"type": "Expression"
+							},
+							"condition": {
+								"value": "@contains(string(activity('Get archive index').output?[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]), 'https://f004.backblazeb2.com/')",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "For each day",
+						"type": "ForEach",
+						"dependsOn": [
+							{
+								"activity": "Keep archived days",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@activity('Keep archived days').output.Value",
+								"type": "Expression"
+							},
+							"isSequential": false,
+							"batchCount": 2,
+							"activities": [
+								{
+									"name": "Check landing",
+									"type": "GetMetadata",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.00:05:00",
+										"retry": 2,
+										"retryIntervalInSeconds": 30
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"dataset": {
+											"referenceName": "ds_adls_landing_file",
+											"type": "DatasetReference",
+											"parameters": {
+												"folder": {
+													"value": "@concat('landing/sepa/date=', formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd'), '/revision=', last(split(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).id, '-revID-')))",
+													"type": "Expression"
+												},
+												"file": "sepa.tar.zst"
+											}
+										},
+										"fieldList": [
+											"exists"
+										],
+										"storeSettings": {
+											"type": "AzureBlobFSReadSettings",
+											"recursive": false
+										},
+										"formatSettings": {
+											"type": "BinaryReadSettings"
+										}
+									}
+								},
+								{
+									"name": "If missing",
+									"type": "IfCondition",
+									"dependsOn": [
+										{
+											"activity": "Check landing",
+											"dependencyConditions": [
+												"Succeeded"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"expression": {
+											"value": "@not(activity('Check landing').output.exists)",
+											"type": "Expression"
+										},
+										"ifTrueActivities": [
+											{
+												"name": "Copy file",
+												"type": "Copy",
+												"dependsOn": [],
+												"policy": {
+													"timeout": "0.01:00:00",
+													"retry": 3,
+													"retryIntervalInSeconds": 120
+												},
+												"userProperties": [],
+												"typeProperties": {
+													"source": {
+														"type": "BinarySource",
+														"storeSettings": {
+															"type": "HttpReadSettings",
+															"requestMethod": "GET"
+														},
+														"formatSettings": {
+															"type": "BinaryReadSettings"
+														}
+													},
+													"sink": {
+														"type": "BinarySink",
+														"storeSettings": {
+															"type": "AzureBlobFSWriteSettings"
+														}
+													},
+													"enableStaging": false,
+													"dataIntegrationUnits": 2
+												},
+												"inputs": [
+													{
+														"referenceName": "ds_http_sepa_archive_file",
+														"type": "DatasetReference",
+														"parameters": {
+															"relative_url": {
+																"value": "@replace(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).link, 'https://f004.backblazeb2.com/', '')",
+																"type": "Expression"
+															}
+														}
+													}
+												],
+												"outputs": [
+													{
+														"referenceName": "ds_adls_landing_file",
+														"type": "DatasetReference",
+														"parameters": {
+															"folder": {
+																"value": "@concat('landing/sepa/date=', formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd'), '/revision=', last(split(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).id, '-revID-')))",
+																"type": "Expression"
+															},
+															"file": "sepa.tar.zst"
+														}
+													}
+												]
+											}
+										]
+									}
+								}
+							]
+						}
+					}
+				],
+				"concurrency": 1,
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"days_back": {
+						"type": "int",
+						"defaultValue": 14
+					}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_adls_landing_file')]",
+				"[concat(variables('factoryId'), '/datasets/ds_http_sepa_archive_file')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/tr_daily_sepa_landing')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"description": "The archive usually has the day by 15:00 Argentina time; 20:00 leaves room for delays.",
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pl_ingest_sepa_landing",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-30T20:00:00",
+						"timeZone": "Argentina Standard Time",
+						"schedule": {
+							"minutes": [
+								0
+							],
+							"hours": [
+								20
+							]
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pl_ingest_sepa_landing')]"
+			]
+		}
+	]
+}
