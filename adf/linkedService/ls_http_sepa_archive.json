@@ -1,0 +1,14 @@
+{
+	"name": "ls_http_sepa_archive",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Public archive of the SEPA zips kept by catdevnull/preciazo. The portal itself answers 403 to Azure.",
+		"annotations": [],
+		"type": "HttpServer",
+		"typeProperties": {
+			"url": "https://f004.backblazeb2.com/",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Anonymous"
+		}
+	}
+}
