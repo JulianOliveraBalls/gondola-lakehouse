@@ -184,8 +184,9 @@ def test_invalid_utf8_in_a_data_row_fails(tmp_path: Path) -> None:
         run_with_products(tmp_path, csv)
 
 
-def test_nul_only_line_is_treated_as_blank(tmp_path: Path) -> None:
-    csv = sepa_csv(HEADERS["productos"], ROWS["productos"], footer=b"\x00\r\n" + FOOTER)
+@pytest.mark.parametrize("line", [b"\x00", b"&#032;"], ids=["nul", "html-space"])
+def test_line_with_only_padding_is_treated_as_blank(tmp_path: Path, line: bytes) -> None:
+    csv = sepa_csv(HEADERS["productos"], ROWS["productos"], footer=line + b"\r\n" + FOOTER)
 
     result = run_with_products(tmp_path, csv)
 

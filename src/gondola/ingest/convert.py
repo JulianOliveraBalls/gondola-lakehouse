@@ -58,6 +58,8 @@ UTF8_BOM = b"\xef\xbb\xbf"
 DELIMITER = "|"
 DELIMITER_BYTES = DELIMITER.encode()
 BLANK_BYTES = b" \t\r\x00"
+# Retailer 19 wrote its blank line as an HTML space until mid 2026.
+HTML_SPACE = b"&#032;"
 EMPTY_STORE_WARNING_RATIO = 0.10
 # Largest zstd window accepted. The archive uses 128 MiB; the limit leaves room without
 # letting a corrupt header ask for any amount of memory.
@@ -350,6 +352,10 @@ def _clean_archive(archive_path: Path, work_dir: Path, result: ConversionResult)
             if content is None:
                 stores.setdefault(path.name, set())
                 continue
+            if len(path.parts) == 2 and path.suffix.lower() == ".zip" and not content.read(1):
+                # The archive keeps a 0-byte store zip as it is, next to its empty folder.
+                stores.setdefault(path.stem, set())
+                continue
             store, table = path.parent.name, path.stem.lower()
             if len(path.parts) != 3 or table not in TABLES or path.suffix.lower() != ".csv":
                 raise ConversionError(f"{archive_path.name}: unexpected member {path}")
@@ -527,15 +533,16 @@ def _is_blank(line: bytes) -> bool:
     r"""Tell whether a raw line has no content.
 
     Lines made only of whitespace or NUL bytes count as blank: at least one store
-    pads its files with a lone ``\x00`` line before the footer.
+    pads its files with a lone ``\x00`` line before the footer, and another one with an
+    HTML space.
 
     Args:
         line: Raw line, without line ending.
 
     Returns:
-        True if the line has nothing but whitespace or NUL bytes.
+        True if the line has nothing but whitespace, NUL bytes or one HTML space.
     """
-    return not line.strip(BLANK_BYTES)
+    return line.strip(BLANK_BYTES) in (b"", HTML_SPACE)
 
 
 def _decode(raw: bytes, source: str, where: str) -> str:
