@@ -1,0 +1,11 @@
+# Only what the image copies. data/ alone can weigh gigabytes.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!transform
+**/__pycache__
+transform/target
+transform/logs
+transform/.user.yml
