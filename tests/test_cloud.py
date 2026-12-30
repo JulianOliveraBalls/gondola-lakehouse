@@ -112,7 +112,7 @@ def land(container: FakeContainer, day: date, content: bytes | None = None) -> N
     container.blobs[name] = (content, datetime.now(UTC))
 
 
-def run(container: FakeContainer, tmp_path: Path, name: str, **options: int) -> tuple:
+def run(container: FakeContainer, tmp_path: Path, name: str, **options: object) -> tuple:
     """Run the daily process on an empty disk.
 
     Args:
@@ -198,6 +198,21 @@ def test_warehouse_is_not_uploaded_when_dbt_fails(container, tmp_path: Path) -> 
     assert run(container, tmp_path, "second")[0] == [DAY]
 
 
+def test_dashboard_is_published_after_the_upload_and_without_new_days(
+    container, tmp_path: Path
+) -> None:
+    land(container, DAY)
+    published = []
+
+    def publish(warehouse: Path) -> None:
+        published.append((warehouse.is_file(), WAREHOUSE_NAME in container.blobs))
+
+    run(container, tmp_path, "first", publish=publish)
+    run(container, tmp_path, "second", publish=publish)
+
+    assert published == [(True, True), (True, True)]
+
+
 def test_old_prices_leave_the_warehouse(container, tmp_path: Path) -> None:
     for offset in range(PRICE_WINDOW_DAYS + 2):
         land(container, DAY + timedelta(offset))
@@ -227,6 +242,20 @@ def test_lake_errors_are_translated(container, tmp_path: Path, monkeypatch) -> N
         lake.upload(source, "name")
     with pytest.raises(LakeError, match="could not list"):
         lake.list_files("bronze/")
+
+
+def test_cli_publishes_the_exported_tables(tmp_path: Path, monkeypatch) -> None:
+    uploaded = []
+    monkeypatch.setenv("GONDOLA_DATA_DIR", "restored by monkeypatch")
+    monkeypatch.setattr(cli, "export_tables", lambda warehouse, folder: [warehouse, folder])
+    monkeypatch.setattr(cli, "upload_files", uploaded.extend)
+    monkeypatch.setattr(
+        cli, "run_daily", lambda _lake, root, _dbt, publish, **_: publish(root / "w") or []
+    )
+    args = ["--account-url", "https://lake.example", "--data-dir", str(tmp_path), "--publish"]
+
+    assert cli.main(args) == cli.EXIT_OK
+    assert uploaded == [tmp_path / "w", tmp_path / "dashboard"]
 
 
 def test_dbt_runner_raises_when_dbt_fails(tmp_path: Path, monkeypatch) -> None:

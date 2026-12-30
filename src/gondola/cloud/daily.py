@@ -14,6 +14,8 @@ and each step only brings the files it needs::
    ``ops.built_days``, inside the warehouse, records them, so the list and the tables it
    describes are always uploaded together.
 3. Delete old days from the classified prices and upload the warehouse.
+4. Publish the dashboard tables, also when there was nothing to build: a publication that
+   failed is repeated by the next run.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ if TYPE_CHECKING:
     from gondola.cloud.lake import Lake
 
     DbtRunner = Callable[[Sequence[str]], None]
+    Publisher = Callable[[Path], None]
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +67,12 @@ class DailyRunError(Exception):
 
 
 def run_daily(
-    lake: Lake, root: Path, run_dbt: DbtRunner, *, max_days: int | None = None
+    lake: Lake,
+    root: Path,
+    run_dbt: DbtRunner,
+    *,
+    publish: Publisher | None = None,
+    max_days: int | None = None,
 ) -> list[date]:
     """Bring bronze and the warehouse up to date with landing.
 
@@ -72,6 +80,7 @@ def run_daily(
         lake: The lake.
         root: Local scratch directory, laid out as the local lakehouse.
         run_dbt: Runs dbt with the given arguments and raises if it fails.
+        publish: Publishes the dashboard from the warehouse; omitted, nothing is published.
         max_days: Most days to ingest and to build in this run; no limit if omitted.
 
     Returns:
@@ -79,7 +88,7 @@ def run_daily(
 
     Raises:
         DailyRunError: If a landed file could not be ingested. The other days are still
-            ingested and built, and the lake updated, before raising.
+            ingested, built and published before raising.
     """
     paths = DataPaths(root)
     if lake.list_files(METADATA_NAME):
@@ -95,6 +104,8 @@ def run_daily(
         lake.upload(warehouse, WAREHOUSE_NAME)
     else:
         logger.info("The warehouse is up to date")
+    if publish:
+        publish(warehouse)
 
     if failed:
         raise DailyRunError(f"{len(failed)} landed file(s) failed: {'; '.join(failed)}")
