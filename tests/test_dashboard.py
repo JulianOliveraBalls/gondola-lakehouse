@@ -99,7 +99,7 @@ def test_app_opens_with_the_whole_basket_of_mendoza(export):
     assert not app.exception
     assert app.selectbox[0].value == "Mendoza"
     assert app.metric[0].value == "+1.00%"
-    assert "January 2027" in app.info[0].value
+    assert "no data yet" in app.info[0].value
 
 
 def test_app_shows_the_cpi_once_it_exists(export):

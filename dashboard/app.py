@@ -87,9 +87,8 @@ def _show_index(
             st.dataframe(comparison, hide_index=True)
     elif monthly.empty:
         st.info(
-            "The monthly index starts in January 2027, the first complete month of prices. "
-            "The first change comparable with the CPI is February's. The daily index above is "
-            "not comparable: the CPI averages a whole month."
+            "The monthly index, the one comparable with the CPI, has no data yet. The daily "
+            "index above is not comparable: the CPI averages a whole month."
         )
     else:
         st.info("The official source does not publish this category for this geography.")
