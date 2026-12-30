@@ -16,7 +16,8 @@ store, every day. That is about 14 million rows a day, and the portal only keeps
 - **A public dashboard** in Streamlit that reads a small export of the results.
 
 > **Status:** everything above runs on real data. The daily index starts on 2026-12-15. The monthly index, the one
-> comparable with the CPI, starts in January 2027, the first complete month: its first change is February's.
+> comparable with the CPI, starts in December 2025. The archive has no files from 2026-03-18 to 2026-06-30, so April,
+> May and June are missing.
 
 ## Architecture
 
@@ -427,7 +428,7 @@ Run them from `transform/`.
 # Rebuild the prices of one day (the end date is not included)
 uv run dbt run -s int_sepa__prices_classified --event-time-start 2026-12-18 --event-time-end 2026-12-19
 
-# Try the monthly index before January 2027 has enough days
+# Try the monthly index with another base month
 uv run dbt build -s int_basket_monthly_prices+ --vars '{index_base_month: "2026-12-01", index_min_price_days: 5}'
 ```
 
@@ -479,7 +480,7 @@ daily index share the formula, in one macro, so they cannot drift apart.
 | | Monthly index | Daily index |
 |---|---|---|
 | **Question** | Does shelf inflation match the CPI? | How have prices moved since the first day of data? |
-| **Base = 100** | January 2027 | 2026-12-15 |
+| **Base = 100** | December 2025 | 2026-12-15 |
 | **Price** | Average of the month | Price of the day |
 | **Products that count** | 10+ days with a price, in the month and in the base month | A price on the day and on the base day |
 | **Compared with** | INDEC CPI for the six regions, DEIE CPI for Mendoza | Nothing: the CPI averages a whole month |
@@ -489,6 +490,8 @@ publishing.
 
 ### Limits
 
+- The basket was chosen in December 2026 among the products sold in most stores. Products that left the market during
+  the year are not in it.
 - It has no fresh food, because its codes only mean something within one chain. The meat and vegetable classes are not
   directly comparable with the CPI.
 - It does not use the CPI weights, so a gap with the CPI mixes prices and method.
@@ -585,7 +588,9 @@ Two things are created by hand: the `tfstate` container, which holds the state, 
   - [x] ADLS Gen2, Data Factory and a container job
   - [x] Email alert when a run fails
   - [x] Terraform
-- [ ] **History:** the archived days since August 2024.
+- [ ] **History:** the archived days, to compare a full year with the CPI.
+  - [ ] Since December 2025
+  - [ ] Since August 2024
 - [ ] **Phase 4 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Snowflake:** the same dbt project on a cloud warehouse.
 
