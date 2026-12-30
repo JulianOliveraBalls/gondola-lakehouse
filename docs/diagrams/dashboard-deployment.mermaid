@@ -1,12 +1,14 @@
 flowchart LR
-    subgraph local["Local machine, every day"]
-        ingest["gondola.ingest"] --> build["dbt build"] --> export["gondola.publish<br/>exports small Parquet files"]
-    end
-    export --> empty{"Required table<br/>empty?"}
-    empty -- "yes" --> stop["Stop<br/>keep the published data"]
-    empty -- "no" --> release[("GitHub release<br/>dashboard-data")]
+    trigger["Trigger<br/>20:00 ART"] --> copy["Copy new days<br/>to landing"]
+    copy --> stale{"Archive older<br/>than 3 days?"}
+    stale -- "yes" --> fail["Run fails<br/>email alert"]
+    stale -- "no" --> job["Container Apps job<br/>gondola.cloud --publish"]
+    job -- "error" --> fail
+    job --> release[("GitHub release<br/>dashboard-data")]
 
     pr["Pull request"] --> ci["GitHub Actions<br/>lint, tests, dbt build"]
     ci -- "green" --> main["main"]
+    main -- "builds" --> image[("Container image<br/>ghcr.io")]
+    image -- "pulled on every run" --> job
     main -- "redeploy" --> app["Streamlit Community Cloud<br/>dashboard/app.py"]
     release -- "cached for 1 hour" --> app

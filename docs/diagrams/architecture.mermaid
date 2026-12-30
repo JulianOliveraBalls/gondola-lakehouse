@@ -1,35 +1,30 @@
 flowchart LR
-    portal["SEPA portal (CKAN)<br/>one zip per day, kept 7 days"]
+    portal["SEPA portal (CKAN)<br/>keeps 7 days"] --> archive["Public archive<br/>daily copy since 2024"]
     cpi["Official CPI<br/>INDEC by region · DEIE Mendoza"]
 
-    subgraph ingest["Ingestion · Python"]
-        bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
-        meta[("ingestion_runs<br/>SQLite")]
-    end
-
-    subgraph dbt["Transformation · dbt on DuckDB"]
-        staging["Staging<br/>typed views"]
-        intermediate["Intermediate<br/>one batch per day"]
-        seeds["Seeds<br/>basket, units, regions, CPI"]
-        silver[("Silver<br/>price fact + dimensions")]
-        audit[("Audit<br/>rejected rows, source checks")]
-        gold[("Gold<br/>price index vs CPI")]
+    subgraph azure["Azure"]
+        adf["Data Factory<br/>every day at 20:00 ART"]
+        subgraph lake["Data Lake Storage Gen2"]
+            landing[("Landing<br/>files as archived")]
+            bronze[("Bronze<br/>Parquet as published<br/>~14 M rows a day")]
+            state[("Metadata + warehouse<br/>SQLite · DuckDB")]
+        end
+        subgraph job["Container Apps job · Python + dbt on DuckDB"]
+            ingest["Ingest<br/>clean and convert"]
+            silver["Silver + audit<br/>validated prices, dimensions,<br/>rejected rows"]
+            gold["Gold<br/>price index vs CPI"]
+        end
+        alert["Azure Monitor<br/>email if a run fails"]
     end
 
     release[("GitHub release<br/>small Parquet files")]
     dashboard["Dashboard<br/>Streamlit"]
 
-    portal --> bronze
-    portal -.-> meta
-    cpi --> seeds
-    bronze --> staging
-    meta -- "current version of each day" --> staging
-    staging --> intermediate
-    seeds --> intermediate
-    seeds --> gold
-    intermediate --> silver
-    intermediate --> audit
-    silver --> gold
-    gold --> release
-    audit --> release
-    release --> dashboard
+    archive -- "copied by Data Factory" --> landing
+    adf -. "starts and waits" .-> job
+    adf -. "failed run" .-> alert
+    landing --> ingest --> bronze
+    bronze --> silver --> gold
+    cpi -- "seeds" --> gold
+    job <-. "state between runs" .-> state
+    gold --> release --> dashboard
