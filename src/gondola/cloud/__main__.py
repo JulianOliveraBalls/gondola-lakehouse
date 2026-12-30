@@ -4,6 +4,7 @@ Examples::
 
     python -m gondola.cloud --account-url https://<account>.blob.core.windows.net
     python -m gondola.cloud --max-days 1
+    python -m gondola.cloud --publish
 """
 
 from __future__ import annotations
@@ -17,6 +18,8 @@ from typing import TYPE_CHECKING
 
 from gondola.cloud.daily import DailyRunError, dbt_runner, run_daily
 from gondola.cloud.lake import Lake, LakeError
+from gondola.publish.export import ExportError, export_tables
+from gondola.publish.release import PublishError, upload_files
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -62,7 +65,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--max-days", type=int, help="Most days to ingest and to build (default: no limit)."
     )
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help="Publish the dashboard tables. The gh CLI reads $GH_TOKEN and $GH_REPO.",
+    )
     return parser
+
+
+def _publish_dashboard(warehouse: Path) -> None:
+    """Export the dashboard tables and replace the files of the GitHub release.
+
+    Args:
+        warehouse: DuckDB file built by dbt.
+    """
+    upload_files(export_tables(warehouse, warehouse.parent / "dashboard"))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -87,9 +104,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             Lake.connect(args.account_url, args.container),
             data_dir,
             dbt_runner(args.project_dir),
+            publish=_publish_dashboard if args.publish else None,
             max_days=args.max_days,
         )
-    except (DailyRunError, LakeError):
+    except (DailyRunError, ExportError, LakeError, PublishError):
         logger.exception("The daily run failed")
         return EXIT_FAILED
     logger.info("Built %d day(s): %s", len(built), ", ".join(map(str, built)) or "none")
