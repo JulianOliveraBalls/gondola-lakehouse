@@ -1,0 +1,189 @@
+{
+	"name": "pl_ingest_sepa_landing",
+	"properties": {
+		"description": "Copy the SEPA files of the last days from the public archive into landing. A revision already in landing is skipped, so a late or failed day is picked up by a later run.",
+		"activities": [
+			{
+				"name": "Get archive index",
+				"type": "WebActivity",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.00:05:00",
+					"retry": 3,
+					"retryIntervalInSeconds": 60
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"method": "GET",
+					"url": "https://raw.githubusercontent.com/catdevnull/sepa-precios-metadata/HEAD/index.json"
+				}
+			},
+			{
+				"name": "Keep archived days",
+				"type": "Filter",
+				"dependsOn": [
+					{
+						"activity": "Get archive index",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@range(0, pipeline().parameters.days_back)",
+						"type": "Expression"
+					},
+					"condition": {
+						"value": "@contains(string(activity('Get archive index').output?[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]), 'https://f004.backblazeb2.com/')",
+						"type": "Expression"
+					}
+				}
+			},
+			{
+				"name": "For each day",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "Keep archived days",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@activity('Keep archived days').output.Value",
+						"type": "Expression"
+					},
+					"isSequential": false,
+					"batchCount": 2,
+					"activities": [
+						{
+							"name": "Check landing",
+							"type": "GetMetadata",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.00:05:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"dataset": {
+									"referenceName": "ds_adls_landing_file",
+									"type": "DatasetReference",
+									"parameters": {
+										"folder": {
+											"value": "@concat('landing/sepa/date=', formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd'), '/revision=', last(split(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).id, '-revID-')))",
+											"type": "Expression"
+										},
+										"file": "sepa.tar.zst"
+									}
+								},
+								"fieldList": [
+									"exists"
+								],
+								"storeSettings": {
+									"type": "AzureBlobFSReadSettings",
+									"recursive": false
+								},
+								"formatSettings": {
+									"type": "BinaryReadSettings"
+								}
+							}
+						},
+						{
+							"name": "If missing",
+							"type": "IfCondition",
+							"dependsOn": [
+								{
+									"activity": "Check landing",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"userProperties": [],
+							"typeProperties": {
+								"expression": {
+									"value": "@not(activity('Check landing').output.exists)",
+									"type": "Expression"
+								},
+								"ifTrueActivities": [
+									{
+										"name": "Copy file",
+										"type": "Copy",
+										"dependsOn": [],
+										"policy": {
+											"timeout": "0.01:00:00",
+											"retry": 3,
+											"retryIntervalInSeconds": 120
+										},
+										"userProperties": [],
+										"typeProperties": {
+											"source": {
+												"type": "BinarySource",
+												"storeSettings": {
+													"type": "HttpReadSettings",
+													"requestMethod": "GET"
+												},
+												"formatSettings": {
+													"type": "BinaryReadSettings"
+												}
+											},
+											"sink": {
+												"type": "BinarySink",
+												"storeSettings": {
+													"type": "AzureBlobFSWriteSettings"
+												}
+											},
+											"enableStaging": false,
+											"dataIntegrationUnits": 2
+										},
+										"inputs": [
+											{
+												"referenceName": "ds_http_sepa_archive_file",
+												"type": "DatasetReference",
+												"parameters": {
+													"relative_url": {
+														"value": "@replace(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).link, 'https://f004.backblazeb2.com/', '')",
+														"type": "Expression"
+													}
+												}
+											}
+										],
+										"outputs": [
+											{
+												"referenceName": "ds_adls_landing_file",
+												"type": "DatasetReference",
+												"parameters": {
+													"folder": {
+														"value": "@concat('landing/sepa/date=', formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd'), '/revision=', last(split(first(activity('Get archive index').output[formatDateTime(addDays(utcnow(), mul(-1, item())), 'yyyy-MM-dd')]).id, '-revID-')))",
+														"type": "Expression"
+													},
+													"file": "sepa.tar.zst"
+												}
+											}
+										]
+									}
+								]
+							}
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"days_back": {
+				"type": "int",
+				"defaultValue": 14
+			}
+		},
+		"concurrency": 1,
+		"annotations": []
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}
