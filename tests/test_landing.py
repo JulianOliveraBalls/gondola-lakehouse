@@ -114,15 +114,25 @@ def test_store_folder_without_files_counts_as_empty(tmp_path: Path) -> None:
     assert (result.store_files, result.empty_store_files) == (2, 1)
 
 
+def test_empty_store_zip_left_in_the_archive_counts_as_empty(tmp_path: Path) -> None:
+    members = archive_members(MONDAY, {STORE: store_files(), "empty": {}})
+    members[f"./{MONDAY.isoformat()}/empty.zip"] = b""
+
+    result = convert(tmp_path, make_archive(members))
+
+    assert (result.store_files, result.empty_store_files) == (2, 1)
+
+
 @pytest.mark.parametrize(
     ("members", "message"),
     [
         (archive_members(MONDAY, {STORE: store_files(productos=None)}), "missing productos.csv"),
         (archive_members(MONDAY, {STORE: {"notes.txt": b"x"}}), "unexpected member"),
         (archive_members(MONDAY, {"a b": store_files()}), "invalid store name"),
+        ({f"./{MONDAY.isoformat()}/full.zip": b"x"}, "unexpected member"),
         ({"./dataset-info.json": b"{}"}, "contains no stores"),
     ],
-    ids=["missing-table", "unexpected-file", "store-name", "no-stores"],
+    ids=["missing-table", "unexpected-file", "store-name", "store-zip", "no-stores"],
 )
 def test_archive_with_an_unexpected_shape_fails(
     tmp_path: Path, members: dict[str, bytes | None], message: str
