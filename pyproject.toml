@@ -12,6 +12,10 @@ dependencies = [
 ]
 
 [dependency-groups]
+cloud = [
+    "azure-identity>=1.19",
+    "azure-storage-blob>=12.24",
+]
 dashboard = [
     "altair>=6",
     "pandas>=2.2",
@@ -24,9 +28,9 @@ dev = [
 ]
 
 [tool.uv]
-# CI and local runs also test the dashboard. The deployed app installs only its own group,
-# from dashboard/requirements.txt.
-default-groups = ["dev", "dashboard"]
+# CI and local runs also test the cloud run and the dashboard. The container installs only the
+# cloud group, and the deployed app only its own, from dashboard/requirements.txt.
+default-groups = ["dev", "dashboard", "cloud"]
 
 [build-system]
 requires = ["hatchling"]
