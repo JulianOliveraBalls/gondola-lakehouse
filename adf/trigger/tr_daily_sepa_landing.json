@@ -1,0 +1,34 @@
+{
+	"name": "tr_daily_sepa_landing",
+	"properties": {
+		"description": "The archive usually has the day by 15:00 Argentina time; 20:00 leaves room for delays.",
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_ingest_sepa_landing",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2026-12-30T20:00:00",
+				"timeZone": "Argentina Standard Time",
+				"schedule": {
+					"minutes": [
+						0
+					],
+					"hours": [
+						20
+					]
+				}
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/triggers"
+}
