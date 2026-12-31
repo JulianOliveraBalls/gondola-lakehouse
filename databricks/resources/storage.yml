@@ -1,0 +1,28 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: SEPA files as published, all columns as strings.
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Typed, deduplicated and validated prices, and their dimensions.
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Price index of the basket.
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.bronze.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Copy of some days of the bronze Parquet files of the Azure lake.
+
+  secret_scopes:
+    # Holds lake_sas, a read-only SAS for bronze/ that expires within a day. It is written
+    # with the CLI before each copy, never from this repository.
+    gondola:
+      name: gondola
