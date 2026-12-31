@@ -18,6 +18,8 @@ from dashboard_data import (
     TOTAL,
     DashboardTables,
     category_changes,
+    cpi_by_category,
+    cpi_comparison,
     load_tables,
     rejected_rows,
     retailer_presence,
@@ -38,10 +40,58 @@ def _cached_tables() -> DashboardTables:
     return load_tables()
 
 
+def _show_cpi(tables: DashboardTables, geography: str, theme: charts.Theme) -> None:
+    """Show the monthly index next to the official CPI, and what explains the gap.
+
+    Args:
+        tables: Published tables.
+        geography: Selected geography.
+        theme: Colors of the current mode.
+    """
+    monthly = tables.monthly_vs_cpi
+    comparison = cpi_comparison(monthly, geography)
+    both = comparison.dropna(subset=["shelf_index", "cpi_index"])
+    if both.empty:
+        st.info("The monthly index, the one comparable with the CPI, has no data yet.")
+        return
+    base, latest = both.iloc[0], both.iloc[-1]
+    source = "DEIE" if geography == "Mendoza" else "INDEC"
+
+    st.subheader(
+        f"Food prices in {geography}, {base['price_month']:%B %Y} to {latest['price_month']:%B %Y}"
+    )
+    shelf, official, gap = st.columns(3)
+    shelf.metric("On the shelf", f"{latest['shelf_index'] - 100:+.1f}%")
+    official.metric(f"Official CPI ({source})", f"{latest['cpi_index'] - 100:+.1f}%")
+    gap.metric("Gap, in points", f"{latest['shelf_index'] - latest['cpi_index']:+.1f}")
+    st.altair_chart(charts.index_vs_cpi(comparison, theme), theme=None)
+    st.caption(
+        "A cut in a line means that there is no data. From mid March to June 2026 nobody "
+        "archived the prices."
+    )
+    with st.expander("See the data"):
+        table = comparison[["price_month", "shelf_index", "cpi_index"]].copy()
+        table["price_month"] = table["price_month"].dt.strftime("%Y-%m")
+        st.dataframe(table.round(2), hide_index=True)
+
+    # The DEIE does not open food by category: the region of Mendoza does.
+    region = "Cuyo" if geography == "Mendoza" else geography
+    categories = cpi_by_category(monthly, region)
+    if categories.empty:
+        return
+    st.subheader(f"Category by category in {region}, {categories['price_month'].iloc[0]:%B %Y}")
+    st.write(
+        "**A gap does not mean that the CPI is wrong.** The basket only has packaged products. "
+        "The official categories also have fresh fruit, vegetables, meat and bread, whose "
+        "prices move on their own. Oils, dairy and drinks are the fairest comparison."
+    )
+    st.altair_chart(charts.cpi_category_bars(categories, theme), theme=None)
+
+
 def _show_index(
     tables: DashboardTables, geography: str, category: str, theme: charts.Theme
 ) -> None:
-    """Show the daily index, its categories and the comparison with the CPI.
+    """Show the daily index and its categories.
 
     Args:
         tables: Published tables.
@@ -75,23 +125,6 @@ def _show_index(
     st.altair_chart(
         charts.category_bars(category_changes(tables.daily_index, geography), theme), theme=None
     )
-
-    st.subheader("Against the official CPI")
-    monthly = tables.monthly_vs_cpi
-    comparison = monthly[
-        (monthly["geography"] == geography) & (monthly["category_code"] == category)
-    ]
-    if not comparison.empty:
-        st.altair_chart(charts.index_vs_cpi(comparison, theme), theme=None)
-        with st.expander("See the data"):
-            st.dataframe(comparison, hide_index=True)
-    elif monthly.empty:
-        st.info(
-            "The monthly index, the one comparable with the CPI, has no data yet. The daily "
-            "index above is not comparable: the CPI averages a whole month."
-        )
-    else:
-        st.info("The official source does not publish this category for this geography.")
 
 
 def _show_coverage(tables: DashboardTables, category: str) -> None:
@@ -174,7 +207,7 @@ def _show_method() -> None:
 - **Unit price:** price per gram, milliliter or unit, so a smaller package at the same price
   counts as an increase.
 - **Formula:** Jevons. Each price is divided by the price of the same product in the same
-  store on the base day. The index is the geometric mean per item, and then across items with
+  store in the base period. The index is the geometric mean per item, and then across items with
   the same weight.
 
 **Limits**
@@ -193,8 +226,8 @@ def main() -> None:
     st.set_page_config(page_title="Gondola · Shelf price index", page_icon="🛒", layout="wide")
     st.title("Is shelf inflation the same as the official CPI?")
     st.write(
-        "A daily price index of packaged food and drinks in Argentine supermarkets, built from "
-        "the prices they publish every day."
+        "A price index of packaged food and drinks in Argentine supermarkets, built from the "
+        "prices they publish every day."
     )
     theme = charts.DARK if st.context.theme.type == "dark" else charts.LIGHT
     tables = _cached_tables()
@@ -206,9 +239,11 @@ def main() -> None:
     )
     st.caption(f"Data up to {tables.daily_index['price_date'].max():%B %d, %Y}.")
 
-    index_tab, coverage_tab, quality_tab, method_tab = st.tabs(
-        ["Price index", "Coverage", "Data quality", "Method"]
+    cpi_tab, index_tab, coverage_tab, quality_tab, method_tab = st.tabs(
+        ["Against the CPI", "Daily index", "Coverage", "Data quality", "Method"]
     )
+    with cpi_tab:
+        _show_cpi(tables, geography, theme)
     with index_tab:
         _show_index(tables, geography, category or TOTAL, theme)
     with coverage_tab:

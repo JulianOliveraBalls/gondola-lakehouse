@@ -12,9 +12,12 @@ RELEASE_URL = (
 )
 
 TOTAL = "total"
+FOOD = "01"
+# 01.1.1 and 02.1: the other codes are sums of these.
+DETAILED_CODES = r"^(\d\d\.\d\.\d|02\.1)$"
 CATEGORY_NAMES = {
     TOTAL: "Whole basket",
-    "01": "Food and non-alcoholic drinks",
+    FOOD: "Food and non-alcoholic drinks",
     "01.1": "Food",
     "01.1.1": "Bread and cereals",
     "01.1.2": "Meat (mostly cold cuts)",
@@ -96,6 +99,51 @@ def load_tables() -> DashboardTables:
     )
 
 
+def cpi_comparison(monthly: pd.DataFrame, geography: str) -> pd.DataFrame:
+    """Get the food index of a geography next to its official CPI, month by month.
+
+    Args:
+        monthly: Monthly index next to the official CPI.
+        geography: Geography to keep.
+
+    Returns:
+        One row per calendar month from the base month. The months without prices have null
+        indices, so that a chart shows a gap instead of joining their neighbours.
+    """
+    rows = monthly[monthly["geography"] == geography]
+    # The INDEC publishes food by itself; the DEIE, only food and drinks as a whole.
+    category = FOOD if (rows["category_code"] == FOOD).any() else TOTAL
+    rows = rows[rows["category_code"] == category].set_index("price_month").sort_index()
+    if rows.empty:
+        return rows.reset_index()
+    months = pd.date_range(rows.index.min(), rows.index.max(), freq="MS", name="price_month")
+    return rows.reindex(months).reset_index()
+
+
+def cpi_by_category(monthly: pd.DataFrame, geography: str) -> pd.DataFrame:
+    """Compare each category with the CPI on the last month that has both.
+
+    Args:
+        monthly: Monthly index next to the official CPI.
+        geography: Geography to keep.
+
+    Returns:
+        The most detailed categories with ``shelf_pct`` and ``cpi_pct``, the changes since
+        the base month, the highest CPI first. Empty if the source has no categories.
+    """
+    rows = monthly[
+        (monthly["geography"] == geography)
+        & monthly["cpi_index"].notna()
+        & monthly["category_code"].str.match(DETAILED_CODES)
+    ]
+    latest = rows[rows["price_month"] == rows["price_month"].max()]
+    return latest.assign(
+        category=latest["category_code"].map(CATEGORY_NAMES),
+        shelf_pct=latest["shelf_index"] - 100,
+        cpi_pct=latest["cpi_index"] - 100,
+    ).sort_values("cpi_pct", ascending=False)
+
+
 def category_changes(daily_index: pd.DataFrame, geography: str) -> pd.DataFrame:
     """Compare the categories of a geography on the latest day.
 
@@ -110,8 +158,7 @@ def category_changes(daily_index: pd.DataFrame, geography: str) -> pd.DataFrame:
     latest = daily_index[
         (daily_index["geography"] == geography)
         & (daily_index["price_date"] == daily_index["price_date"].max())
-        # 01.1.1 and 02.1: the other codes are sums of these.
-        & (daily_index["category_code"].str.match(r"^(\d\d\.\d\.\d|02\.1)$"))
+        & (daily_index["category_code"].str.match(DETAILED_CODES))
     ]
     return latest.assign(
         category=latest["category_code"].map(CATEGORY_NAMES).fillna(latest["category_code"]),

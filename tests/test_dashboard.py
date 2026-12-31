@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-from dashboard_data import category_changes, load_tables, retailer_presence
+from dashboard_data import (
+    category_changes,
+    cpi_by_category,
+    cpi_comparison,
+    load_tables,
+    retailer_presence,
+)
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).parents[1] / "dashboard" / "app.py"
@@ -40,13 +46,13 @@ def _write_tables(directory: Path, *, with_cpi: bool = False) -> None:
         ]
     )
     cpi = pd.DataFrame(
-        {
-            "geography": ["Mendoza", "Mendoza"],
-            "category_code": ["total", "total"],
-            "price_month": [date(2027, 1, 1), date(2027, 2, 1)],
-            "shelf_index": [100.0, 103.0],
-            "cpi_index": [100.0, None],
-        }
+        [
+            (geography, category, date(2026, month, 1), shelf, official)
+            for geography, category in (("Mendoza", "total"), ("Cuyo", "01"), ("Cuyo", "01.1.5"))
+            # February is missing, and April has no official CPI yet.
+            for month, shelf, official in ((1, 100.0, 100.0), (3, 103.0, 105.5), (4, 104.0, None))
+        ],
+        columns=["geography", "category_code", "price_month", "shelf_index", "cpi_index"],
     )
     prices = pd.DataFrame(
         [
@@ -109,6 +115,26 @@ def test_app_shows_the_cpi_once_it_exists(export):
 
     assert not app.exception
     assert not app.info
+    assert [metric.value for metric in app.metric[:3]] == ["+3.0%", "+5.5%", "-2.5"]
+
+
+def test_month_without_prices_is_a_gap(export):
+    _write_tables(export, with_cpi=True)
+
+    comparison = cpi_comparison(load_tables().monthly_vs_cpi, "Cuyo")
+
+    assert set(comparison["category_code"].dropna()) == {"01"}
+    assert list(comparison["shelf_index"].isna()) == [False, True, False, False]
+
+
+def test_categories_use_the_last_month_with_cpi(export):
+    _write_tables(export, with_cpi=True)
+    monthly = load_tables().monthly_vs_cpi
+
+    [row] = cpi_by_category(monthly, "Cuyo").to_dict("records")
+
+    assert (row["category"], row["shelf_pct"], row["cpi_pct"]) == ("Oils and fats", 3.0, 5.5)
+    assert cpi_by_category(monthly, "Mendoza").empty
 
 
 def test_app_explains_a_category_without_prices(export):
@@ -117,7 +143,7 @@ def test_app_explains_a_category_without_prices(export):
     app.selectbox[1].select("01.1.4").run()
 
     assert not app.exception
-    assert "no prices for this category" in app.info[0].value
+    assert any("no prices for this category" in info.value for info in app.info)
 
 
 def test_missing_retailer_is_listed(export):

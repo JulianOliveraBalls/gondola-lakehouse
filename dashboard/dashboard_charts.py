@@ -187,14 +187,14 @@ def index_vs_cpi(monthly: pd.DataFrame, theme: Theme) -> alt.LayerChart:
     """Draw the monthly shelf index and the official CPI on the same base.
 
     Args:
-        monthly: Comparison of one geography and category.
+        monthly: Output of ``cpi_comparison``. A null breaks the line.
         theme: Colors of the current mode.
 
     Returns:
         A chart with two lines and a legend.
     """
     names = {"shelf_index": "Shelf index", "cpi_index": "Official CPI"}
-    lines = monthly.melt("price_month", list(names), "source", "value").dropna()
+    lines = monthly.melt("price_month", list(names), "source", "value")
     lines["source"] = lines["source"].map(names)
     base = alt.Chart(lines).encode(
         x=alt.X("price_month:T", axis=alt.Axis(format="%b %Y", title=None, grid=False)),
@@ -211,6 +211,47 @@ def index_vs_cpi(monthly: pd.DataFrame, theme: Theme) -> alt.LayerChart:
     )
     chart = base.mark_line(strokeWidth=2) + base.mark_circle(size=64, opacity=1)
     return _style(chart.properties(height=320), theme)
+
+
+def cpi_category_bars(categories: pd.DataFrame, theme: Theme) -> alt.LayerChart:
+    """Draw the change of each category on the shelf and in the official CPI.
+
+    Args:
+        categories: Output of ``cpi_by_category``.
+        theme: Colors of the current mode.
+
+    Returns:
+        A horizontal chart with two bars per category, in the colors of ``index_vs_cpi``.
+    """
+    names = {"shelf_pct": "Shelf index", "cpi_pct": "Official CPI"}
+    bars = categories.melt("category", list(names), "source", "change_pct")
+    bars["source"] = bars["source"].map(names)
+    order = list(names.values())
+    base = alt.Chart(bars).encode(
+        y=alt.Y(
+            "category:N",
+            sort=list(categories["category"]),
+            title=None,
+            axis=alt.Axis(labelLimit=260, ticks=False),
+        ),
+        yOffset=alt.YOffset("source:N", sort=order),
+        x=alt.X("change_pct:Q", title="Change since the base month (%)"),
+        tooltip=[
+            alt.Tooltip("category:N", title="Category"),
+            alt.Tooltip("source:N", title="Source"),
+            alt.Tooltip("change_pct:Q", title="Change (%)", format="+.1f"),
+        ],
+    )
+    marks = base.mark_bar(cornerRadiusEnd=4).encode(
+        color=alt.Color(
+            "source:N", scale=alt.Scale(domain=order, range=list(theme.series[:2])), sort=order
+        )
+    )
+    values = base.mark_text(
+        align="left", baseline="middle", dx=5, color=theme.ink, fontSize=12
+    ).encode(text=alt.Text("change_pct:Q", format="+.1f"))
+    height = 2 * ROW_HEIGHT * len(categories) + 50
+    return _style((marks + values).properties(height=height), theme)
 
 
 def presence_grid(presence: pd.DataFrame, theme: Theme) -> alt.LayerChart:
