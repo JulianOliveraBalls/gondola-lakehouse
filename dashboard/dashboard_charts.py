@@ -29,6 +29,8 @@ class Theme:
         series: Categorical colors, always assigned in this order.
         present: Cells where a retailer published.
         missing: Cells where a retailer is missing.
+        shelf: Shelf index next to the CPI, close to its price tag in the header.
+        official: Official CPI.
     """
 
     surface: str
@@ -39,6 +41,8 @@ class Theme:
     series: tuple[str, ...]
     present: str
     missing: str
+    shelf: str
+    official: str
 
 
 LIGHT = Theme(
@@ -50,6 +54,8 @@ LIGHT = Theme(
     series=("#257de0", "#f47230", "#00b894", "#f2a600"),
     present="#cce3fd",
     missing="#dc3c3d",
+    shelf="#d99a00",
+    official="#0f7d58",
 )
 DARK = Theme(
     surface="#191919",
@@ -60,6 +66,8 @@ DARK = Theme(
     series=("#338ced", "#e76624", "#00a888", "#d28e05"),
     present="#0f4a96",
     missing="#dc3c3d",
+    shelf="#bd8500",
+    official="#2a8f69",
 )
 
 
@@ -201,7 +209,7 @@ def index_vs_cpi(monthly: pd.DataFrame, theme: Theme) -> alt.LayerChart:
         y=alt.Y("value:Q", title="Index, base month = 100", scale=alt.Scale(zero=False)),
         color=alt.Color(
             "source:N",
-            scale=alt.Scale(domain=list(names.values()), range=list(theme.series[:2])),
+            scale=alt.Scale(domain=list(names.values()), range=[theme.shelf, theme.official]),
         ),
         tooltip=[
             alt.Tooltip("source:N", title="Source"),
@@ -244,7 +252,9 @@ def cpi_category_bars(categories: pd.DataFrame, theme: Theme) -> alt.LayerChart:
     )
     marks = base.mark_bar(cornerRadiusEnd=4).encode(
         color=alt.Color(
-            "source:N", scale=alt.Scale(domain=order, range=list(theme.series[:2])), sort=order
+            "source:N",
+            scale=alt.Scale(domain=order, range=[theme.shelf, theme.official]),
+            sort=order,
         )
     )
     values = base.mark_text(

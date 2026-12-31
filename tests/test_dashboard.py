@@ -14,6 +14,7 @@ from dashboard_data import (
     load_tables,
     retailer_presence,
 )
+from dashboard_header import header_html
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).parents[1] / "dashboard" / "app.py"
@@ -99,11 +100,11 @@ def _run_app() -> AppTest:
     return app.run()
 
 
-def test_app_opens_with_the_whole_basket_of_mendoza(export):
+def test_app_opens_with_the_whole_basket_of_gba(export):
     app = _run_app()
 
     assert not app.exception
-    assert app.selectbox[0].value == "Mendoza"
+    assert app.selectbox[0].value == "GBA"
     assert app.metric[0].value == "+1.00%"
     assert "no data yet" in app.info[0].value
 
@@ -112,10 +113,28 @@ def test_app_shows_the_cpi_once_it_exists(export):
     _write_tables(export, with_cpi=True)
 
     app = _run_app()
+    app.selectbox[0].select("Mendoza").run()
 
     assert not app.exception
     assert not app.info
-    assert [metric.value for metric in app.metric[:3]] == ["+3.0%", "+5.5%", "-2.5"]
+
+
+def test_header_shows_the_last_month_with_cpi(export):
+    _write_tables(export, with_cpi=True)
+    comparison = cpi_comparison(load_tables().monthly_vs_cpi, "Cuyo")
+
+    html = header_html(comparison, "Cuyo", "INDEC")
+
+    assert "January 2026 to March 2026" in html
+    assert "<strong>+3.0%</strong>" in html
+    assert "<strong>+5.5%</strong>" in html
+
+
+def test_header_has_no_price_tags_without_cpi(export):
+    _write_tables(export, with_cpi=True)
+    comparison = cpi_comparison(load_tables().monthly_vs_cpi, "Cuyo").assign(cpi_index=None)
+
+    assert "<strong>" not in header_html(comparison, "Cuyo", "INDEC")
 
 
 def test_month_without_prices_is_a_gap(export):

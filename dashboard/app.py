@@ -15,7 +15,7 @@ import streamlit as st
 from dashboard_data import (
     CATEGORY_NAMES,
     GEOGRAPHIES,
-    TOTAL,
+    PLACE_NAMES,
     DashboardTables,
     category_changes,
     cpi_by_category,
@@ -24,6 +24,7 @@ from dashboard_data import (
     rejected_rows,
     retailer_presence,
 )
+from dashboard_header import header_html
 
 CACHE_SECONDS = 3600
 PRESENCE_DAYS = 14
@@ -40,6 +41,32 @@ def _cached_tables() -> DashboardTables:
     return load_tables()
 
 
+def _place(geography: str) -> str:
+    """Name a geography for the reader.
+
+    Args:
+        geography: Geography as the tables have it.
+
+    Returns:
+        Its full name.
+    """
+    return PLACE_NAMES.get(geography, geography)
+
+
+def _category_selector(key: str) -> str:
+    """Ask for a category, inside the tab that uses it.
+
+    Args:
+        key: Identifier of the widget.
+
+    Returns:
+        The code of the category.
+    """
+    return st.selectbox(
+        "Category", list(CATEGORY_NAMES), format_func=CATEGORY_NAMES.__getitem__, key=key, width=360
+    )
+
+
 def _show_cpi(tables: DashboardTables, geography: str, theme: charts.Theme) -> None:
     """Show the monthly index next to the official CPI, and what explains the gap.
 
@@ -54,16 +81,7 @@ def _show_cpi(tables: DashboardTables, geography: str, theme: charts.Theme) -> N
     if both.empty:
         st.info("The monthly index, the one comparable with the CPI, has no data yet.")
         return
-    base, latest = both.iloc[0], both.iloc[-1]
-    source = "DEIE" if geography == "Mendoza" else "INDEC"
-
-    st.subheader(
-        f"Food prices in {geography}, {base['price_month']:%B %Y} to {latest['price_month']:%B %Y}"
-    )
-    shelf, official, gap = st.columns(3)
-    shelf.metric("On the shelf", f"{latest['shelf_index'] - 100:+.1f}%")
-    official.metric(f"Official CPI ({source})", f"{latest['cpi_index'] - 100:+.1f}%")
-    gap.metric("Gap, in points", f"{latest['shelf_index'] - latest['cpi_index']:+.1f}")
+    st.subheader(f"Month by month in {_place(geography)}")
     st.altair_chart(charts.index_vs_cpi(comparison, theme), theme=None)
     st.caption(
         "A cut in a line means that there is no data. From mid March to June 2026 nobody "
@@ -79,7 +97,9 @@ def _show_cpi(tables: DashboardTables, geography: str, theme: charts.Theme) -> N
     categories = cpi_by_category(monthly, region)
     if categories.empty:
         return
-    st.subheader(f"Category by category in {region}, {categories['price_month'].iloc[0]:%B %Y}")
+    st.subheader(
+        f"Category by category in {_place(region)}, {categories['price_month'].iloc[0]:%B %Y}"
+    )
     st.write(
         "**A gap does not mean that the CPI is wrong.** The basket only has packaged products. "
         "The official categories also have fresh fruit, vegetables, meat and bread, whose "
@@ -113,7 +133,7 @@ def _show_index(
     prices.metric("Prices compared", f"{latest['series']:,}", help="One product in one store")
     retailers.metric("Retailers · stores", f"{latest['retailers']} · {latest['stores']:,}")
 
-    st.subheader(f"{CATEGORY_NAMES[category]}: {geography} against the other geographies")
+    st.subheader(f"{CATEGORY_NAMES[category]}: {_place(geography)} against the others")
     st.altair_chart(charts.geography_lines(index, geography, theme), theme=None)
     st.caption("Gray lines are the other geographies. Hover over one to see its name and value.")
     with st.expander("See the data"):
@@ -121,7 +141,7 @@ def _show_index(
         table.index = table.index.strftime("%Y-%m-%d")
         st.dataframe(table.round(2))
 
-    st.subheader(f"What moved in {geography}")
+    st.subheader(f"What moved in {_place(geography)}")
     st.altair_chart(
         charts.category_bars(category_changes(tables.daily_index, geography), theme), theme=None
     )
@@ -224,19 +244,15 @@ The code, the data model and the decisions are in the [repository]({REPOSITORY_U
 def main() -> None:
     """Draw the page."""
     st.set_page_config(page_title="Gondola · Shelf price index", page_icon="🛒", layout="wide")
-    st.title("Is shelf inflation the same as the official CPI?")
-    st.write(
-        "A price index of packaged food and drinks in Argentine supermarkets, built from the "
-        "prices they publish every day."
-    )
     theme = charts.DARK if st.context.theme.type == "dark" else charts.LIGHT
     tables = _cached_tables()
 
-    geography_column, category_column, _ = st.columns([1, 1, 1])
-    geography = geography_column.selectbox("Geography", GEOGRAPHIES)
-    category = category_column.selectbox(
-        "Category", list(CATEGORY_NAMES), format_func=CATEGORY_NAMES.__getitem__
-    )
+    # The header goes first on the page, but it needs the geography chosen below it.
+    header = st.container()
+    geography = st.selectbox("Geography", GEOGRAPHIES, format_func=_place, width=360)
+    source = "DEIE" if geography == "Mendoza" else "INDEC"
+    comparison = cpi_comparison(tables.monthly_vs_cpi, geography)
+    header.html(header_html(comparison, _place(geography), source))
     st.caption(f"Data up to {tables.daily_index['price_date'].max():%B %d, %Y}.")
 
     cpi_tab, index_tab, coverage_tab, quality_tab, method_tab = st.tabs(
@@ -245,9 +261,9 @@ def main() -> None:
     with cpi_tab:
         _show_cpi(tables, geography, theme)
     with index_tab:
-        _show_index(tables, geography, category or TOTAL, theme)
+        _show_index(tables, geography, _category_selector("index_category"), theme)
     with coverage_tab:
-        _show_coverage(tables, category or TOTAL)
+        _show_coverage(tables, _category_selector("coverage_category"))
     with quality_tab:
         _show_quality(tables, theme)
     with method_tab:
