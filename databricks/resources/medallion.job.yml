@@ -1,0 +1,39 @@
+resources:
+  jobs:
+    # No schedule on purpose: the copy needs a new lake_sas, and Free Edition has a daily quota.
+    medallion_job:
+      name: gondola-medallion
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: copy_bronze
+          environment_key: default
+          timeout_seconds: 3600
+          spark_python_task:
+            python_file: ../src/copy_bronze.py
+            parameters:
+              - --dates=${var.copy_dates}
+              - --target=/Volumes/${var.catalog}/${resources.schemas.bronze.name}/${resources.volumes.landing.name}
+              - --secret-scope=${resources.secret_scopes.gondola.name}
+
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: copy_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.medallion.id}
+
+        - task_key: compare_with_dbt
+          depends_on:
+            - task_key: refresh_pipeline
+          environment_key: default
+          timeout_seconds: 900
+          spark_python_task:
+            python_file: ../src/compare_with_dbt.py
+            parameters:
+              - --catalog=${var.catalog}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - httpx
