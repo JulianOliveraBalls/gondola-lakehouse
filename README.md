@@ -19,6 +19,26 @@ store, every day. That is about 14 million rows a day, and the portal only keeps
 > comparable with the CPI, starts in December 2025. The archive has no files from 2026-03-18 to 2026-06-30, so April,
 > May and June are missing.
 
+## First results
+
+Change in food prices from December 2025 to November 2026. The official CPI is the INDEC's for the regions and the
+DEIE's for Mendoza.
+
+| Geography | Shelf index | Official CPI |
+|---|---|---|
+| GBA | +23.4 % | +27.2 % |
+| Noreste | +22.2 % | +29.0 % |
+| Pampeana | +20.6 % | +27.2 % |
+| Patagonia | +18.0 % | +25.7 % |
+| Noroeste | +17.6 % | +26.5 % |
+| Cuyo | +14.6 % | +25.5 % |
+| Mendoza | +14.5 % | +25.5 % |
+
+The shelf went up less than the CPI everywhere, but that does not make the CPI wrong. The widest gap is in vegetables and
+legumes, up 80 % or more in the CPI, and the basket has none of the fresh ones. In GBA, the categories closest to the
+basket are only 2 to 3 points away from the CPI: oils (+31.5 % against +29.7 %) and dairy (+25.4 % against +22.2 %). In
+Cuyo the gap also shows in packaged goods, and it is still to be explained: few chains publish there.
+
 ## Architecture
 
 ```mermaid
@@ -526,7 +546,7 @@ layer from them.
 ## Deployment
 
 Data Factory runs `pl_daily_gondola` every day. It copies the days that landing does not have, starts the container and
-waits for it. The container ingests, builds and publishes, and any failure sends an email. On the first load, dbt took
+waits for it. The container ingests, builds and publishes. A failure sends an email, and so does a day without a run. On the first load, dbt took
 about 30 seconds for each day of prices.
 
 The dashboard never reads the lake. The run exports only the indices and a daily summary per retailer, a few KB, and
@@ -562,6 +582,11 @@ flowchart LR
 - **Data:** the app reads the release again after one hour at most.
 - **Sleep:** after 12 hours without visits the app goes to sleep, and the first visitor has to wake it up.
 
+### Loading the history
+
+`pl_backfill` loads old days in batches, each one within the two hours that the job can last, and away from the daily run.
+Its parameter is a list of how many days back each batch goes.
+
 ### Infrastructure
 
 Terraform describes every resource in `infra/`: the lake, Data Factory, the container job, the roles, the alert and the
@@ -586,10 +611,10 @@ Two things are created by hand: the `tfstate` container, which holds the state, 
   - [x] Public dashboard with Streamlit
 - [x] **Phase 3 · Azure:** the whole pipeline runs every day without a local machine.
   - [x] ADLS Gen2, Data Factory and a container job
-  - [x] Email alert when a run fails
+  - [x] Email alert when a run fails or does not start
   - [x] Terraform
-- [ ] **History:** the archived days, to compare a full year with the CPI.
-  - [ ] Since December 2025
+- [ ] **History:** the archived days, to compare with the CPI.
+  - [x] Since December 2025
   - [ ] Since August 2024
 - [ ] **Phase 4 · Databricks:** the pipeline on Spark over Delta Lake.
 - [ ] **Snowflake:** the same dbt project on a cloud warehouse.
