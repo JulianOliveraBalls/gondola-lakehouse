@@ -29,6 +29,7 @@ src/gondola/
 dashboard/             # Public Streamlit app; reads the files of the dashboard-data release
 adf/                   # Data Factory resources; Studio publishes them from main
 infra/                 # Terraform for every Azure resource
+databricks/            # Bundle with the same bronze, silver and gold on Databricks, on a few days
 tests/                 # pytest, no network access
 transform/             # dbt project (dbt-duckdb); run dbt from this folder
 ├── models/staging/    # Typed views over bronze and ingestion_runs
@@ -62,6 +63,11 @@ filter): a query over the whole history (~14 M rows per day) runs out of memory.
 
 Infrastructure changes go through `infra/`: `terraform fmt`, `terraform validate` and a reviewed
 `terraform plan` before `apply`. Never edit a resource by hand.
+
+The Databricks bundle is deployed from `databricks/` with `databricks bundle deploy -t dev` and run with
+`databricks bundle run medallion_job`. Its SQL repeats the rules of dbt: change both, and the last task
+of the job fails if their gold tables differ. The copy reads the secret `gondola/lake_sas`, a read-only
+SAS for `bronze/` that expires within a day.
 
 ### Pre-commit checklist
 
