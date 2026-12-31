@@ -1,0 +1,30 @@
+# Databricks version of the lakehouse: bronze, silver and gold on Unity Catalog.
+# The workspace host comes from the CLI profile, so it is not written here.
+bundle:
+  name: gondola
+
+include:
+  - resources/*.yml
+
+# The seeds have a single copy, the one of the dbt project.
+sync:
+  paths:
+    - .
+    - ../transform/seeds
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the schemas of the project.
+    default: workspace
+  copy_dates:
+    description: Comma-separated data dates to copy from the lake into the Volume.
+    default: "2026-12-15,2026-12-27,2026-12-28,2026-12-29"
+  index_base_date:
+    description: Day where the daily price index is 100. The same as in dbt, and a copied day.
+    default: "2026-12-15"
+
+targets:
+  # Trade-off: no "mode: development", which would prefix every schema with the user name.
+  # There is one user and one workspace, and plain names match the dbt schemas.
+  dev:
+    default: true

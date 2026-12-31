@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    medallion:
+      name: gondola
+      catalog: ${var.catalog}
+      # Default schema only: every published table names its own (bronze, silver or gold).
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      continuous: false
+      root_path: ../src/pipeline
+      libraries:
+        - glob:
+            include: ../src/pipeline/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.bronze.name}/${resources.volumes.landing.name}
+        seeds_path: ${workspace.file_path}/transform/seeds
+        index_base_date: ${var.index_base_date}
+        placeholder_min_products: "100"
