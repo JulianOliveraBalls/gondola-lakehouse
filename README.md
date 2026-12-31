@@ -14,6 +14,7 @@ store, every day. That is about 14 million rows a day, and the portal only keeps
 - **A daily run in Azure**: Data Factory copies the files and starts a container that does the rest. Terraform
   describes every resource.
 - **A public dashboard** in Streamlit that reads a small export of the results.
+- **The same model on Spark**: a Databricks bundle, tested on four days against the results of dbt.
 
 > **Status:** everything above runs on real data. The daily index starts on 2026-12-15. The monthly index, the one
 > comparable with the CPI, starts in December 2025. The archive has no files from 2026-03-18 to 2026-06-30, so April,
@@ -26,7 +27,7 @@ DEIE's for Mendoza.
 
 | Geography | Shelf index | Official CPI |
 |---|---|---|
-| GBA | +23.4 % | +27.2 % |
+| GBA (Greater Buenos Aires) | +23.4 % | +27.2 % |
 | Noreste | +22.2 % | +29.0 % |
 | Pampeana | +20.6 % | +27.2 % |
 | Patagonia | +18.0 % | +25.7 % |
@@ -58,7 +59,7 @@ flowchart LR
             silver["Silver + audit<br/>validated prices, dimensions,<br/>rejected rows"]
             gold["Gold<br/>price index vs CPI"]
         end
-        alert["Azure Monitor<br/>email if a run fails"]
+        alert["Azure Monitor<br/>email if a run fails<br/>or does not start"]
     end
 
     release[("GitHub release<br/>small Parquet files")]
@@ -294,9 +295,10 @@ The source files are described in the [bronze data model](docs/diagrams/bronze-d
 | Language | Python 3.11+, SQL |
 | Ingestion | Data Factory from the public archive, or httpx and the CKAN API from the portal |
 | Storage | Parquet partitioned by `date` and `version` |
-| Processing engine | DuckDB |
+| Processing engine | DuckDB in the daily run; Spark in the Databricks version |
 | Pipeline metadata | SQLite |
 | Transformation | dbt (dbt-duckdb): microbatch models, SCD2 dimensions, model contracts |
+| Databricks version | Asset Bundle, Auto Loader, declarative pipeline with expectations, Unity Catalog |
 | Data quality | dbt data tests and unit tests |
 | Dashboard | Streamlit, Altair, pandas |
 | Dashboard hosting | Streamlit Community Cloud, with the data in a GitHub release |
@@ -377,6 +379,7 @@ gondola-lakehouse/
 │       └── __main__.py             # CLI
 ├── adf/                            # Data Factory: pipelines, datasets and trigger
 ├── infra/                          # Terraform: every Azure resource
+├── databricks/                     # Bundle: the same bronze, silver and gold on Spark
 ├── Dockerfile                      # Image of the daily run
 ├── transform/                      # dbt project
 │   ├── models/
@@ -459,6 +462,18 @@ uv run dbt build -s int_basket_monthly_prices+ --vars '{index_base_month: "2026-
 | `uv run streamlit run dashboard/app.py` | Local dashboard with the published data |
 | `uv run python -m gondola.publish --export-only` | Writes the files to `data/dashboard`, uploads nothing |
 | `uv run python -m gondola.publish` | Exports the files and replaces the published ones |
+
+### Databricks
+
+Run them from `databricks/`, with the Databricks CLI logged in to a workspace.
+
+| Command | Description |
+|---|---|
+| `databricks bundle validate --strict` | Checks the bundle |
+| `databricks bundle deploy -t dev` | Creates the schemas, the volume, the pipeline and the job |
+| `databricks bundle run medallion_job` | Copies the days, refreshes the pipeline and compares gold with dbt |
+
+The copy reads the lake with a temporary SAS, kept in the `gondola` secret scope as `lake_sas`.
 
 ## Key concepts
 
@@ -586,6 +601,15 @@ flowchart LR
 
 `pl_backfill` loads old days in batches, each one within the two hours that the job can last, and away from the daily run.
 Its parameter is a list of how many days back each batch goes.
+
+### Databricks version
+
+The daily run does not use it. It has the rules of the dbt models as a declarative pipeline over Delta tables, and it ran on
+four days, about 55 million prices. Its last task compares gold with the files dbt publishes and fails if they differ: the
+70 price counts and the 392 index values were the same.
+
+That comparison found an error that no expectation had caught: a `UNION` that kept its duplicates in the pipeline and moved
+some categories by up to 0.96 points.
 
 ### Infrastructure
 
