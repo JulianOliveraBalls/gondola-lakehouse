@@ -390,6 +390,7 @@ gondola-lakehouse/
 │   └── tests/                      # Generic and singular data tests
 ├── dashboard/
 │   ├── app.py                      # Page
+│   ├── dashboard_header.py         # Question and price tags at the top
 │   ├── dashboard_charts.py         # Altair charts
 │   ├── dashboard_data.py           # Loading and shaping of the published files
 │   └── requirements.txt            # Dependencies of the deployed app

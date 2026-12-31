@@ -31,16 +31,18 @@ CATEGORY_NAMES = {
     "01.2.2": "Water, soft drinks and juices",
     "02.1": "Alcoholic drinks",
 }
-# Mendoza first: it is the question the project starts from.
+# GBA first: it has the most stores and retailers, so its index is the most solid one.
 GEOGRAPHIES = [
+    "GBA",
     "Mendoza",
     "Cuyo",
-    "GBA",
     "Pampeana",
     "Noroeste",
     "Noreste",
     "Patagonia",
 ]
+# The INDEC calls it GBA, which says little outside Argentina.
+PLACE_NAMES = {"GBA": "Greater Buenos Aires"}
 REASON_NAMES = {
     "invalid_reference_price": "Invalid reference price",
     "placeholder_price": "Placeholder price",

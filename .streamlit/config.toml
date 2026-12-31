@@ -1,0 +1,6 @@
+# Only the accent, once per mode: a plain [theme] section would turn off the dark mode.
+[theme.light]
+primaryColor = "#0f7d58"
+
+[theme.dark]
+primaryColor = "#2a8f69"
