@@ -591,7 +591,9 @@ Two things are created by hand: the `tfstate` container, which holds the state, 
 - [ ] **History:** the archived days, to compare a full year with the CPI.
   - [ ] Since December 2025
   - [ ] Since August 2024
-- [ ] **Phase 4 · Databricks:** the pipeline on Spark over Delta Lake.
+- [ ] **Phase 4 · Databricks:** the pipeline on Spark over Delta Lake (`databricks/`).
+  - [x] Auto Loader, a declarative pipeline and a job on four days, with the same results as dbt
+  - [ ] The whole history
 - [ ] **Snowflake:** the same dbt project on a cloud warehouse.
 
 ## Contributing
