@@ -37,8 +37,20 @@ DEIE's for Mendoza.
 
 The shelf went up less than the CPI everywhere, but that does not make the CPI wrong. The widest gap is in vegetables and
 legumes, up 80 % or more in the CPI, and the basket has none of the fresh ones. In GBA, the categories closest to the
-basket are only 2 to 3 points away from the CPI: oils (+31.5 % against +29.7 %) and dairy (+25.4 % against +22.2 %). In
-Cuyo the gap also shows in packaged goods, and it is still to be explained: few chains publish there.
+basket are only 2 to 3 points away from the CPI: oils (+31.5 % against +29.7 %) and dairy (+25.4 % against +22.2 %).
+
+**Why Mendoza went up less than GBA.** Two chains, Carrefour and Vea, publish 88 % of the prices of Mendoza. They now list
+the same products cheaper there than in GBA:
+
+| Price in Mendoza against GBA, same chain and product | December 2025 | November 2026 |
+|---|---|---|
+| Carrefour (hypermarkets, Market and Express) | 1 to 2 % higher | 6 to 8 % lower |
+| Vea | 0.5 % lower | 5 % lower |
+| Coto | 0.5 % higher | the same |
+
+This explains about 7 of the 9 points between the two indices; the mix of chains explains the rest. It also happens in
+other provinces, such as Córdoba, San Luis and San Juan. The data does not say why. These are list prices, without
+promotions, and Coto has a single store in Mendoza.
 
 ## Architecture
 
